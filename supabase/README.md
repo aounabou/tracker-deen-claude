@@ -6,4 +6,4 @@
 4. Les actions arrivent en `pending`. Une relecture (IA ou personne, via la clé service) passe la ligne en `approved` ou `rejected`.
 5. Les points ne sont calculés que par `points_balance()` : 0 avant 30 jours consécutifs d'actions approuvées.
 
-Statut : migration écrite, pas encore exécutée ni testée sur une vraie base. L'app (index.html) n'est pas encore branchée sur le serveur.
+Statut : migrations 0001 et 0002 appliquées au projet Supabase et testées en SQL. L'app est branchée (connexion, envoi des preuves, points lus depuis le serveur). Il manque la relecture des actions (passage de pending à approved).

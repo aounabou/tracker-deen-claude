@@ -22,6 +22,9 @@ create table public.actions (
   reviewed_at timestamptz
 );
 create index on public.actions (user_id, day) where status = 'approved';
+-- Une seule prière / Quran / série d'adhkar par jour (le dhikr peut s'ajouter plusieurs fois).
+create unique index actions_once_per_day on public.actions (user_id, day, kind, coalesce(subtype, ''))
+  where kind <> 'dhikr' and status <> 'rejected';
 
 create table public.spends (
   id bigint generated always as identity primary key,
@@ -82,12 +85,20 @@ language sql stable security definer set search_path = public as $$
   select coalesce(max(c), 0)::int from (select count(*) c from g group by grp) s
 $$;
 
+-- Total d'XP approuvé (le dhikr est plafonné à 100 XP par jour).
+create function public.approved_xp(uid uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select coalesce((select sum(xp) from actions where user_id = uid and status = 'approved' and kind <> 'dhikr'), 0)::int
+       + coalesce((select sum(least(100, x)) from (select sum(xp) x from actions
+           where user_id = uid and status = 'approved' and kind = 'dhikr' group by day) t), 0)::int
+$$;
+
 -- Points utilisables : 0 tant que la série de 30 jours n'a pas été atteinte.
 create function public.points_balance() returns int
 language sql stable security definer set search_path = public as $$
   select case when public.best_streak(auth.uid()) >= 30 then greatest(0,
-    (select coalesce(sum(xp), 0) from actions where user_id = auth.uid() and status = 'approved')
-    - (select coalesce(sum(pts), 0) from spends where user_id = auth.uid()))
+    public.approved_xp(auth.uid())
+    - (select coalesce(sum(pts), 0) from spends where user_id = auth.uid()))::int
   else 0 end
 $$;
 
@@ -95,6 +106,7 @@ $$;
 create function public.spend_points(p_pts int, p_label text) returns int
 language plpgsql security definer set search_path = public as $$
 begin
+  perform pg_advisory_xact_lock(hashtext(auth.uid()::text));
   if p_pts <= 0 or public.points_balance() < p_pts then raise exception 'points insuffisants'; end if;
   insert into spends (user_id, pts, label) values (auth.uid(), p_pts, p_label);
   return public.points_balance();
@@ -106,3 +118,19 @@ create policy "preuves: dépôt perso" on storage.objects for insert
   with check (bucket_id = 'proofs' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "preuves: lecture perso" on storage.objects for select
   using (bucket_id = 'proofs' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Création automatique du profil à l'inscription.
+create function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
+begin insert into public.profiles (id) values (new.id) on conflict do nothing; return new; end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Droits : les fonctions internes ne sont pas appelables depuis l'app.
+revoke all on function public.best_streak(uuid), public.approved_xp(uuid),
+  public.actions_before_insert(), public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.points_balance(), public.spend_points(int, text) from public, anon;
+grant execute on function public.points_balance(), public.spend_points(int, text) to authenticated;
+
+-- Le fuseau ne peut pas être modifié par l'utilisateur (il décale le « jour » calculé côté serveur).
+revoke update on public.profiles from authenticated;
+grant update (display_name) on public.profiles to authenticated;
