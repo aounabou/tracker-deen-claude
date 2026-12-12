@@ -15,3 +15,6 @@ Habit tracker islamique en français : prières (photo du tapis), Quran (minuteu
 
 ## Coran (lecteur intégré)
 Texte arabe Hafs ʿan ʿĀṣim, Mushaf 604 pages. Source : The Noble Qur'an Encyclopedia (quranenc.com), licence CC BY 4.0, via le paquet npm `quran-json` ; pagination via `quran-meta`.
+
+## Mobile et stores
+Voir `docs/STORES.md` (build iOS/Android, RevenueCat, checklist Apple/Google, textes de fiche), `mobile/`, `privacy.html`, `terms.html`.

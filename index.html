@@ -1329,6 +1329,10 @@ function vStats(){
   <div class="card pad stack" style="gap:10px"><p class="eyebrow">18 dernières semaines</p><div class="gh">${strip()}</div></div>
   <div><div class="sec-h"><h3>Mes séries</h3></div><div class="card">${ids.map(x=>`<div class="sk"><div class="grow"><b>${x.l}</b></div><b class="n num">${streakFor(x.id)}</b><span class="muted small">j</span><button class="icon-btn" style="width:38px;height:38px" data-act="shareopen" data-id="${x.id}" aria-label="Partager ${esc(x.l)}">${ic('share')}</button></div>`).join('')}</div></div></div>`;
 }
+const IS_NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const LEGAL='https://aounabou.github.io/tracker-deen-claude/',CONTACT='contact@tracker-deen.app',APPV='1.0.0';
+function premCard(){const N=window.TDNative;if(!N||!N.ready)return '';const on=N.premium;
+  return `<div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Tracker Deen Premium</b><p class="muted small">${on?'Abonnement actif. Merci pour ton soutien.':'Soutiens le projet et débloque les options Premium.'}</p>${on?'<button class="btn ghost" data-act="prem_manage">Gérer mon abonnement</button>':'<button class="btn" data-act="prem_buy">Voir les offres</button>'}<button class="btn ghost sm" data-act="prem_restore">Restaurer mes achats</button></div>`}
 function vSettings(){
   const c=S.settings,nx=nextPrayer(),model=plantModel();
   return `${header('Réglages','',`<button class="icon-btn" data-act="go" data-v="home" aria-label="Retour">${ic('close')}</button>`)}<div class="stack">
@@ -1344,9 +1348,11 @@ function vSettings(){
    <div class="chips" style="margin-top:10px"><button class="chip" data-act="pprec" data-n="2">Prudence +2 min</button><button class="chip" data-act="pprec" data-n="5">Prudence +5 min</button><button class="chip" data-act="pprec" data-n="0">Remettre à 0</button></div></div></div>
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Aperçu du widget</b><p class="muted small">Prochaine prière, série et niveau. Sur mobile, ajoute l'app à ton écran d'accueil pour l'avoir sous la main.</p>
    <div class="widget"><div><p class="tiny" style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-weight:700">${SALN[nx.p]}</p><b style="font-family:var(--fd);font-size:30px" class="num">${fmtT(nx.t)}</b></div><div class="row-flex" style="gap:6px"><span style="color:#E3C26E">${ic('flame').replace('class="i "','class="i" style="fill:#E3C26E;stroke:none;width:18px;height:18px"')}</span><b class="num">${streakFor('all')} j</b></div><div class="wlv"><b class="num">${lvInfo(xpTot()).lv}</b><small>NIVEAU</small></div></div></div>
-  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Compte</b><p class="muted small">Tes données restent sur cet appareil. Laisse ton email pour être prévenue quand la synchronisation arrivera (pas encore active).</p><input type="email" id="semail" data-bind="email" placeholder="email@exemple.com" value="${esc(c.email)}" autocomplete="email"></div>
-  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Données</b><button class="btn soft" data-act="demo">Charger des données de démonstration</button><button class="btn ghost" data-act="reset" style="${UI.arm==='reset'?'background:var(--st-missed);color:#fff;border-color:transparent':''}">${UI.arm==='reset'?'Confirmer : tout effacer':'Tout effacer'}</button></div>
-  <p class="tiny muted" style="text-align:center">Tracker Deen · version de départ</p></div>`;
+  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Compte</b><p class="muted small">Tes données restent sur cet appareil. Pour la boutique et les points, connecte-toi depuis l'onglet Niveau.</p><input type="email" id="semail" data-bind="email" placeholder="email@exemple.com" value="${esc(c.email)}" autocomplete="email"></div>
+  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Données</b>${IS_NATIVE?'':'<button class="btn soft" data-act="demo">Charger des données de démonstration</button>'}<button class="btn ghost" data-act="reset" style="${UI.arm==='reset'?'background:var(--st-missed);color:#fff;border-color:transparent':''}">${UI.arm==='reset'?'Confirmer : tout effacer':'Tout effacer'}</button></div>
+  ${premCard()}
+  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Légal</b><a class="btn ghost" style="text-decoration:none" href="${LEGAL}privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a><a class="btn ghost" style="text-decoration:none" href="${LEGAL}terms.html" target="_blank" rel="noopener">Conditions d'utilisation</a><p class="tiny muted">Contact : ${CONTACT}</p></div>
+  <p class="tiny muted" style="text-align:center">Tracker Deen · version ${APPV}</p></div>`;
 }
 
 /* ---------- Agenda & tâches ---------- */
@@ -22580,7 +22586,7 @@ function vXp(){
   <div class="sec-h"><h3>Déblocage des points</h3><span class="tag">${PI.unl?'Débloqués':'Verrouillés'}</span></div>
   <div class="card pad stack" style="gap:14px">
    <div class="chk-r ${PI.logged?'ok':''}"><span class="ci">${ic(PI.logged?'check':'lock')}</span><div class="grow"><b>Compte connecté</b><small>${PI.logged?esc(acct().email)+(PI.srv?` · ${PI.srv.pending} en attente de relecture${PI.srv.rejected?`, ${PI.srv.rejected} refusée${PI.srv.rejected>1?'s':''}`:''}${(S.outbox||[]).length?`, ${(S.outbox||[]).length} à envoyer`:''}`:''):'Connecte-toi pour que tes actions soient enregistrées et validées sur le serveur.'}</small></div></div>
-   ${PI.logged?`<button class="btn ghost sm" style="align-self:flex-start" data-act="logout">Se déconnecter</button>`:`<div class="stack" style="gap:8px"><input type="email" data-bind="acctmail" placeholder="ton@email.com" value="${esc(UI.am2||'')}" autocomplete="email" aria-label="Email"><input type="password" data-bind="acctpw" placeholder="Mot de passe (8 caractères min.)" value="${esc(UI.pw||'')}" autocomplete="current-password" aria-label="Mot de passe"><div class="row-flex"><button class="btn grow" data-act="signin">Connexion</button><button class="btn soft grow" data-act="signup">Créer un compte</button></div></div>`}
+   ${PI.logged?`<button class="btn ghost sm" style="align-self:flex-start" data-act="logout">Se déconnecter</button><button class="btn ghost sm" style="align-self:flex-start;${UI.arm==='delacct'?'background:var(--st-missed);color:#fff;border-color:transparent':''}" data-act="delacct">${UI.arm==='delacct'?'Confirmer : supprimer mon compte et mes données serveur':'Supprimer mon compte'}</button>`:`<div class="stack" style="gap:8px"><input type="email" data-bind="acctmail" placeholder="ton@email.com" value="${esc(UI.am2||'')}" autocomplete="email" aria-label="Email"><input type="password" data-bind="acctpw" placeholder="Mot de passe (8 caractères min.)" value="${esc(UI.pw||'')}" autocomplete="current-password" aria-label="Mot de passe"><div class="row-flex"><button class="btn grow" data-act="signin">Connexion</button><button class="btn soft grow" data-act="signup">Créer un compte</button></div></div>`}
    <div class="chk-r ${PI.unl&&PI.best>=VERN?'ok':''}"><span class="ci">${ic(PI.best>=VERN?'check':'lock')}</span><div class="grow"><b>${VERN} jours d'affilée avec au moins 1 action vérifiée</b><small>${PI.best>=VERN?'Objectif atteint.':`En cours : ${PI.run} / ${VERN} j`}</small><div class="pb"><i style="width:${Math.min(100,(PI.best>=VERN?VERN:PI.run)/VERN*100)}%"></i></div></div></div>
    <p class="muted small">Action vérifiée = prière à l'heure avec photo du tapis, lecture du Quran au minuteur, adhkar comptés dans l'app, ou dhikr compté avec photo. Chaque action est envoyée au serveur, qui la relit avant de la valider. Tant que les deux conditions ne sont pas remplies, ton XP et ton niveau montent, mais aucun point n'est utilisable. Un jour sans action validée remet le compteur à zéro.</p></div>
   <div class="sec-h"><h3>XP des 14 derniers jours</h3></div><div class="card wk"><div class="wk-bars xp14">${bars}</div></div>
@@ -22713,6 +22719,11 @@ function act(a,el,ev){
   case 'dxphoto':{const n=parseInt(UI.dxn,10);if(!(n>=1&&n<=100000)){toast('Indique le nombre affiché sur ton compteur.');break}PF={mode:'dhikr',n};$('#pf').click();break}
   case 'signup':case 'signin':{const m=(UI.am2||'').trim(),pw=UI.pw||'';if(!sb){toast('Le serveur est injoignable depuis cet écran.');break}if(!/^\S+@\S+\.\S+$/.test(m)){toast('Entre une adresse email valide.');break}if(pw.length<8){toast('Mot de passe : 8 caractères minimum.');break}
     (async()=>{try{if(a==='signup'){const r=await sb.auth.signUp({email:m,password:pw});if(r.error)throw r.error;toast(r.data&&r.data.session?'Compte créé ✓':'Compte créé. Confirme ton email, puis connecte-toi.')}else{const r=await sb.auth.signInWithPassword({email:m,password:pw});if(r.error)throw r.error;toast('Connecté ✓')}UI.pw=''}catch(e){toast(/fetch|network|load failed/i.test(e.message||'')?"Serveur bloqué dans cet aperçu. Ouvre l'app depuis son adresse GitHub Pages.":esc(e.message||'Connexion impossible'))}})();break}
+  case 'delacct':if(UI.arm!=='delacct'){UI.arm='delacct';render();setTimeout(()=>{if(UI.arm==='delacct'){UI.arm=null;render()}},6000);break}
+    UI.arm=null;(async()=>{try{const r=await sb.functions.invoke('delete-account');if(r.error)throw r.error;try{await sb.auth.signOut()}catch(e){}S.acct={email:'',on:false};S.srv=null;S.outbox=[];save();render();toast('Compte supprimé. Tes données serveur sont effacées.')}catch(e){toast('Suppression impossible pour le moment. Réessaie, ou écris-nous.')}})();break;
+  case 'prem_buy':window.TDNative&&TDNative.buy().then(()=>render());break;
+  case 'prem_restore':window.TDNative&&TDNative.restore().then(()=>render());break;
+  case 'prem_manage':window.TDNative&&TDNative.manage();break;
   case 'logout':(async()=>{try{if(sb)await sb.auth.signOut()}catch(e){}S.acct={email:'',on:false};S.srv=null;save();render()})();break;
   case 'rdopen':{closeSheet();UI.view='read';UI.enter=true;UI.lastAct=Date.now();render();window.scrollTo(0,0);break}
   case 'rdgo':{const r=rd();r.page=Math.max(1,Math.min(604,r.page+ +D.n));UI.lastAct=Date.now();UI.idle=false;save();render();window.scrollTo(0,0);break}
@@ -22840,8 +22851,10 @@ if(S.loc.auto)geolocate(true);
 setInterval(tick,1000);
 setInterval(rdTick,1000);
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{UI.lastAct=Date.now();if(UI.idle&&UI.view==='read'){UI.idle=false;paintPill()}},{passive:true}));
+document.addEventListener('td-rerender',()=>render());window.__td={S:()=>S,sb:()=>sb,today,ptimes,SAL,SALN,fmtT:typeof fmtT==='function'?fmtT:null};window.dispatchEvent(new Event('td-ready'));
 sbInit();
 })();
 </script>
 
+<script src="native.js"></script>
 </body></html>
