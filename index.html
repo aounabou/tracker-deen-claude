@@ -939,7 +939,21 @@ let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY
 let syncing=false;
 function dataBlob(u){const p=u.split(','),m=/:(.*?);/.exec(p[0])[1],b=atob(p[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m})}
 function enqueue(kind,subtype,meta,img){S.outbox=S.outbox||[];S.outbox.push({id:Date.now().toString(36)+Math.floor(Math.random()*999),kind,subtype:subtype||null,meta:meta||{},img:img||null});save();setTimeout(syncOutbox,0)}
-async function refreshStatus(){if(!sb||!acct().on)return;try{const r=await sb.rpc('my_status');if(!r.error&&r.data){S.srv=r.data;save();const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName)))render()}}catch(e){}}
+async function applyRejections(){
+  try{const r=await sb.rpc('my_rejections');if(r.error||!r.data)return;
+    S.rj=S.rj||[];let n=0,last='';
+    for(const x of r.data){if(S.rj.includes(x.id))continue;S.rj.push(x.id);
+      const d=S.days&&S.days[x.day];
+      if(d){
+        if(x.kind==='prayer'&&d.salah&&d.salah[x.subtype]==='ontime'){d.salah[x.subtype]='late';if(d.proof)delete d.proof[x.subtype];n++;last=x.note||''}
+        else if(x.kind==='quran'&&d.quran&&d.quran.v){d.quran.v=false;n++;last=x.note||''}
+        else if(x.kind==='dhikr'){n++;last=x.note||''}
+      }}
+    if(S.rj.length>300)S.rj=S.rj.slice(-300);
+    if(n){save();render();toast('Photo refusée'+(last?' : '+esc(last):'')+'. Ta prière est comptée « en retard » (XP réduite).')}
+  }catch(e){}
+}
+async function refreshStatus(){if(!sb||!acct().on)return;try{await applyRejections();const r=await sb.rpc('my_status');if(!r.error&&r.data){S.srv=r.data;save();const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName)))render()}}catch(e){}}
 async function syncOutbox(){
   if(!sb||!acct().on||syncing)return;syncing=true;
   try{
@@ -22852,6 +22866,7 @@ setInterval(tick,1000);
 setInterval(rdTick,1000);
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{UI.lastAct=Date.now();if(UI.idle&&UI.view==='read'){UI.idle=false;paintPill()}},{passive:true}));
 document.addEventListener('td-rerender',()=>render());window.__td={S:()=>S,sb:()=>sb,today,ptimes,SAL,SALN,fmtT:typeof fmtT==='function'?fmtT:null};window.dispatchEvent(new Event('td-ready'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStatus()});setInterval(()=>{if(!document.hidden)refreshStatus()},60000);
 sbInit();
 })();
 </script>
