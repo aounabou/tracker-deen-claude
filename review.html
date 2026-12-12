@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relecture Deen</title>
+<style>
+:root{--bg:#F3F4EF;--card:#FFFFFF;--ink:#14201A;--ink2:#56645B;--line:#DDE1D8;--accent:#0F5A43;--accentInk:#FFFFFF;--ok:#1F7A4D;--okbg:#DDF1E4;--warn:#8A5A00;--warnbg:#FBEBC8;--bad:#B3261E;--badbg:#F8DAD7;--soft:#E7EBE3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E110F;--card:#171B18;--ink:#EEF1EA;--ink2:#9AA59C;--line:#2A312C;--accent:#8FD6A8;--accentInk:#0E110F;--ok:#8FD6A8;--okbg:#17301F;--warn:#F0C766;--warnbg:#33290F;--bad:#F2A39D;--badbg:#3A1815;--soft:#222823;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;margin:0;letter-spacing:-.02em}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header small{color:var(--ink2)}
+button,input{font:inherit;color:inherit}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:600;background:var(--soft)}
+button.primary{background:var(--accent);color:var(--accentInk)}
+button.ok{background:var(--okbg);color:var(--ok)}button.bad{background:var(--badbg);color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px}
+.tabs button{flex:1;background:transparent}.tabs button[aria-selected="true"]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.item{display:grid;grid-template-columns:120px 1fr;gap:14px}
+.item img{width:120px;height:120px;object-fit:cover;border-radius:12px;background:var(--soft)}
+.ph{width:120px;height:120px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--ink2);font-size:12px;text-align:center;padding:8px}
+.body{min-width:0;display:flex;flex-direction:column;gap:8px}
+.body h2{margin:0;font-size:16px}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--ink2)}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.bad{background:var(--badbg);color:var(--bad)}
+.muted{color:var(--ink2);font-size:13px}
+.verdict{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--soft)}
+@media (max-width:520px){.item{grid-template-columns:1fr}.item img,.ph{width:100%;height:200px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Relecture Deen</h1><small id="who"></small></div><button id="out" hidden>Déconnexion</button></header>
+
+<form id="login" class="panel" autocomplete="on">
+  <label for="em">Email du relecteur</label><input id="em" type="email" autocomplete="email" required>
+  <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
+  <button class="primary" type="submit">Connexion</button>
+  <p class="muted" id="lmsg" role="status"></p>
+</form>
+
+<section id="app" hidden>
+  <div class="panel">
+    <div class="row">
+      <button class="primary" id="ai">Lancer la relecture IA</button>
+      <button id="ref">Actualiser</button>
+    </div>
+    <p class="muted" id="aimsg" role="status">L'IA approuve seulement les photos très claires et les actions plausibles. Tout le reste arrive ici pour ta décision.</p>
+  </div>
+  <div class="tabs" role="tablist" style="margin-top:16px">
+    <button role="tab" id="t1" aria-selected="true">À relire <span id="n1"></span></button>
+    <button role="tab" id="t2" aria-selected="false">Décisions récentes</button>
+  </div>
+  <div id="list" style="display:flex;flex-direction:column;gap:12px;margin-top:16px"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://yfhbjyejstnlnqeysmbp.supabase.co','sb_publishable_6euhtLD9wis7Of_p5BIuKA_AWhS6aVz');
+const $=s=>document.querySelector(s);let tab=1;
+const KIND={prayer:'Prière',quran:'Quran',adhkar:'Adhkar',dhikr:'Dhikr'};
+const when=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function chip(t,c){return el('span','chip '+(c||''),t)}
+async function card(a,pending){
+  const d=el('article','panel item');
+  const media=el('div');
+  if(a.proof_path){const u=await sb.storage.from('proofs').createSignedUrl(a.proof_path,900);
+    if(u.data){const i=el('img');i.src=u.data.signedUrl;i.alt='Preuve';i.loading='lazy';media.append(i)}else media.append(el('div','ph','Photo indisponible'))}
+  else media.append(el('div','ph','Sans photo'));
+  const b=el('div','body');
+  b.append(el('h2','',KIND[a.kind]+(a.subtype?' · '+a.subtype:'')));
+  const m=el('div','row');m.append(chip(when(a.created_at)),chip('+'+a.xp+' XP'),chip('compte '+a.user_id.slice(0,6)));
+  const meta=a.meta||{};if(meta.pages)m.append(chip(meta.pages+' p. en '+meta.minutes+' min'));if(meta.count)m.append(chip(meta.count+' dhikr'));
+  b.append(m);
+  const v=a.ai_verdict;
+  if(v){const t=el('div','verdict');
+    if(v.reason){t.textContent=(v.ok?'IA : plutôt valable':'IA : douteux')+' ('+Math.round((v.confidence||0)*100)+' %) · '+v.reason+(v.read!=null?' · lu : '+v.read:'')}
+    else t.textContent='Contrôle automatique : '+(v.rule||'—');
+    if(v.rule==='photo déjà utilisée')t.className='verdict chip bad';
+    b.append(t)}
+  if(pending){
+    const note=el('input');note.placeholder='Note (facultatif)';note.setAttribute('aria-label','Note');
+    const r=el('div','row');const ok=el('button','ok','Approuver'),no=el('button','bad','Refuser');
+    const act=async s=>{ok.disabled=no.disabled=true;const x=await sb.rpc('review_action',{p_id:a.id,p_status:s,p_note:note.value||null});
+      if(x.error){ok.disabled=no.disabled=false;b.append(el('p','muted','Erreur : '+x.error.message))}else{d.remove();count()}};
+    ok.onclick=()=>act('approved');no.onclick=()=>act('rejected');r.append(ok,no);b.append(note,r)}
+  else{b.append(chip((a.status==='approved'?'Approuvée':'Refusée')+' · '+({ai:'IA',rule:'règle',human:'toi'}[a.reviewer]||'—'),a.status==='approved'?'ok':'bad'));if(a.review_note)b.append(el('p','muted',a.review_note))}
+  d.append(media,b);return d}
+async function count(){const r=await sb.from('actions').select('id',{count:'exact',head:true}).eq('status','pending');$('#n1').textContent=r.count!=null?'('+r.count+')':''}
+async function load(){
+  const L=$('#list');L.replaceChildren(el('p','muted','Chargement…'));
+  let q=sb.from('actions').select('*').order('created_at',{ascending:false}).limit(40);
+  q=tab===1?q.eq('status','pending'):q.neq('status','pending');
+  const r=await q;L.replaceChildren();
+  if(r.error){L.append(el('p','muted','Erreur : '+r.error.message));return}
+  if(!r.data.length){L.append(el('p','muted',tab===1?'Rien à relire pour le moment.':'Aucune décision pour l\'instant.'))}
+  for(const a of r.data)L.append(await card(a,tab===1));count()}
+async function enter(user){
+  const ok=await sb.rpc('is_admin');
+  $('#who').textContent=user.email;$('#out').hidden=false;$('#login').hidden=true;
+  if(!ok.data){$('#app').hidden=true;$('#login').hidden=false;$('#lmsg').textContent='Ce compte n\'est pas relecteur.';return}
+  $('#app').hidden=false;load()}
+$('#login').onsubmit=async e=>{e.preventDefault();$('#lmsg').textContent='Connexion…';
+  const r=await sb.auth.signInWithPassword({email:$('#em').value,password:$('#pw').value});
+  if(r.error){$('#lmsg').textContent=r.error.message;return}$('#lmsg').textContent='';enter(r.data.user)};
+$('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('#ref').onclick=load;
+$('#ai').onclick=async()=>{const b=$('#ai');b.disabled=true;$('#aimsg').textContent='Relecture en cours…';
+  const r=await sb.functions.invoke('review-pending');b.disabled=false;
+  if(r.error){$('#aimsg').textContent='Erreur : '+r.error.message;return}
+  const o=r.data;$('#aimsg').textContent=o.scanned+' action(s) lues : '+o.approved+' approuvée(s), '+o.to_human+' pour toi'+(o.skipped_no_key?', '+o.skipped_no_key+' en attente de la clé IA':'')+(o.errors?', '+o.errors+' erreur(s)':'')+'.'+(o.has_key?'':' Clé ANTHROPIC_API_KEY absente : les photos ne sont pas analysées.');load()};
+$('#t1').onclick=()=>{tab=1;$('#t1').setAttribute('aria-selected','true');$('#t2').setAttribute('aria-selected','false');load()};
+$('#t2').onclick=()=>{tab=2;$('#t2').setAttribute('aria-selected','true');$('#t1').setAttribute('aria-selected','false');load()};
+sb.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session.user)});
+</script>
+</body>
+</html>
