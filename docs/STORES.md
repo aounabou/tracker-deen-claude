@@ -1,5 +1,8 @@
 # Mise en ligne App Store + Google Play
 
+## ⚠ Licence des polices du Coran
+Le lecteur de Mushaf de Médine utilise les polices QCF4 du Complexe du Roi Fahd. Leur usage commercial et leur redistribution exigent une autorisation écrite (https://qurancomplex.gov.sa). À obtenir AVANT de publier sur les stores avec abonnement. Sinon, repasser sur le texte Hafs libre (CC BY 4.0), déjà prévu en repli.
+
 ## 0. Ce qu'il te faut (une seule fois)
 - Apple Developer Program (99 $/an) et Google Play Console (25 $ une fois).
 - Un Mac avec Xcode pour iOS (ou un service de build cloud type Codemagic). Android se compile sur n'importe quel ordinateur avec Android Studio.
