@@ -12,3 +12,6 @@ Habit tracker islamique en français : prières (photo du tapis), Quran (minuteu
 2. Supabase > Authentication > URL Configuration : Site URL = l'adresse GitHub Pages.
 3. Supabase > Edge Functions > Secrets : ajouter `ANTHROPIC_API_KEY` (relecture IA des photos).
 4. S'inscrire dans l'app, puis ajouter son compte dans la table `admins` pour accéder à `review.html`.
+
+## Coran (lecteur intégré)
+Texte arabe Hafs ʿan ʿĀṣim, Mushaf 604 pages. Source : The Noble Qur'an Encyclopedia (quranenc.com), licence CC BY 4.0, via le paquet npm `quran-json` ; pagination via `quran-meta`.
