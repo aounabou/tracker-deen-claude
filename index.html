@@ -1410,7 +1410,7 @@ function hcard(it,k,nowM){
   else if(it.kind==='hab'){const h=it.h,cnt=h.type==='count',v=(d.hv||{})[h.id]||0;tone=TONE[h.cat]||'la';ico=`<span style="font-size:22px;line-height:1">${h.e}</span>`;title=esc(h.name);sub=cnt?`${v}/${h.target} ${esc(h.unit)}`:'Habitude';act='hab';data=`data-id="${h.id}"`;mact='go';mdata='data-v="track" data-sub="habits"';pop='h'+h.id;xp=XP_H}
   else if(it.kind==='quran'){tone='bu';ico=ic('book');title='Quran';const u=S.quran.unit==='minutes'?'min':S.quran.unit;sub=d.quran.done?`${d.quran.amt} ${d.quran.u==='minutes'?'min':(d.quran.u||'pages')} lus`:S.qt?'Minuteur en cours':'Chronométrée';act='quran';mact='go';mdata='data-v="track" data-sub="quran"';pop='quran';xp=XP_Q}
   else{const w=it.kind;tone=w==='am'?'pe':'la';ico=ic(w==='am'?'sunrise':'moon');title=w==='am'?'Adhkar du matin':'Adhkar du soir';sub=d[w]?'Terminés':'À compter';act='adhtog';data=`data-w="${w}"`;mact='go';mdata=`data-v="track" data-sub="dhikr" data-w="${w}"`;pop=w;xp=XP_A}
-  const ph=it.kind==='prayer'?50:Math.min(150,Math.max(50,Math.round(it.dur*1.05)));
+  const ph=50;
   const live=nowM!=null&&nowM>=it.start&&nowM<it.start+it.dur&&!it.done;
   return `<div class="agi ${cls} ${it.done?'done':''} ${live?'live':''} ${it.sug?'sug':''} ${lock?'lock':''} ${POP===pop?'pop':''}" style="--pbg:var(--${tone}-bg);--pfg:var(--${tone}-fg);--ph:${ph}px"><span class="tlt">${minT(it.start)}</span><span class="tlp">${ico}</span><button class="tlm" data-act="${mact}" ${mdata}><b><span class="tt">${title}</span></b><small class="sbr"><span>${sub}</span><i class="xpb">+${xp} XP</i></small></button><button class="tlc" data-act="${act}" ${data} aria-label="Cocher : ${esc(title.replace(/<[^>]+>/g,''))}">${ic('check')}</button></div>`;
 }
