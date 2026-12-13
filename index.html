@@ -177,6 +177,7 @@
 .acr .acp{height:7px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:10px}.acr .acp i{display:block;height:100%;border-radius:7px;background:var(--tc)}
 .acr .acpn{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--ink2)}.acr .acpn span:last-child{color:var(--ink3);font-weight:600}
 .acr .acdn{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ink2)}.acr .acdn svg.i{width:14px;height:14px;color:var(--tc)}
+.xh-m{font-size:13px;opacity:.85;margin-top:1px}.pth b .pm{display:block;font-style:normal;font-weight:600;font-size:13px;color:var(--ink2);margin-top:1px}.pw:not(.done):not(.cur) .pm{color:var(--ink3)}
 </style></head><body>
 <title>Tracker Deen</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -988,7 +989,8 @@ const xpTot=()=>xpAgg().tot;
 const LA=90,LEXP=1.74;
 const lvAt=n=>Math.round(LA*Math.pow(Math.max(0,n-1),LEXP));
 function lvInfo(xp){xp=Math.max(0,xp);let lv=Math.floor(Math.pow(xp/LA,1/LEXP))+1;while(lvAt(lv+1)<=xp)lv++;while(lv>1&&lvAt(lv)>xp)lv--;const a=lvAt(lv),b=lvAt(lv+1);return{lv,a,b,cur:xp-a,need:b-xp,span:b-a,pct:(xp-a)/(b-a)}}
-const LTITLES=[[1,'Graine'],[3,'Pousse'],[6,'Jeune plant'],[10,'Rameau'],[15,'Arbre'],[20,'Palmier'],[30,'Olivier'],[40,'Jardin'],[50,'Noor']];
+const LTITLES=[[1,'Niyya','L\'intention'],[3,'Khatwa','Le premier pas'],[6,'Himma','L\'élan'],[10,'Sabr','La patience'],[15,'Istiqama','La constance'],[20,'Khushu','Le recueillement'],[30,'Shukr','La gratitude'],[40,'Taqwa','La conscience d\'Allah'],[50,'Ihsan','L\'excellence']];
+const lvMean=l=>{let t=LTITLES[0][2];LTITLES.forEach(x=>{if(l>=x[0])t=x[2]});return t};
 const lvTitle=l=>{let t=LTITLES[0][1];LTITLES.forEach(x=>{if(l>=x[0])t=x[1]});return t};
 
 /* ---------- Succès (150+) · ancrage des habitudes ---------- */
@@ -1082,7 +1084,7 @@ const ptsBal=()=>ptsInfo().avail;
 const nf=n=>Math.round(n).toLocaleString('fr-FR');
 function showXP(delta,x,y){const f=$('#fx');if(!f||!delta)return;const e=document.createElement('div');e.className='xpf'+(delta<0?' neg':'');e.textContent=(delta>0?'+':'−')+Math.abs(delta)+' XP';
   if(x==null){x=innerWidth/2;y=innerHeight*.4}e.style.left=Math.min(innerWidth-50,Math.max(50,x))+'px';e.style.top=(y-18)+'px';f.appendChild(e);setTimeout(()=>e.remove(),1500)}
-function levelUp(lv){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div class="lvc"><span class="lvs">${ic('star')}</span><p>Niveau supérieur</p><b class="num">${lv}</b><h3>${lvTitle(lv)}</h3><small>Macha'Allah, continue comme ça.</small><button class="btn" data-lvx="1">Continuer</button></div>`;
+function levelUp(lv){const o=document.createElement('div');o.className='lvup';o.innerHTML=`<div class="lvc"><span class="lvs">${ic('star')}</span><p>Niveau supérieur</p><b class="num">${lv}</b><h3>${lvTitle(lv)}</h3><p style="margin:-6px 0 8px;opacity:.8">${lvMean(lv)}</p><small>Macha'Allah, continue comme ça.</small><button class="btn" data-lvx="1">Continuer</button></div>`;
   o.addEventListener('click',()=>o.remove());document.body.appendChild(o);burst(innerWidth/2,innerHeight/2.3,30);setTimeout(()=>o.remove(),6000)}
 
 /* ---------- Preuves · minuteur Quran ---------- */
@@ -22778,13 +22780,13 @@ function vXp(){
   const avgV=days.reduce((a,kk)=>a+xpParts(kk).ver,0)/14;
   const shop=SHOP.map(p=>{const pc=Math.min(100,pts/p[3]*100);return `<div class="prod"><span class="pe">${p[0]}</span><div class="grow"><b>${p[1]}</b><small>${p[2]}${avgV>0?` · ≈ ${Math.ceil(p[3]/avgV)} j à ton rythme`:''}</small><div class="pb"><i style="width:${pc}%"></i></div></div><div class="pr"><b class="num">${nf(p[3])} pts</b><small>−${p[4]} %</small></div></div>`}).join('');
   const hist=(S.spent||[]).slice().reverse().slice(0,8).map(x=>`<div class="erow"><b>${esc(x.label)}</b><span class="tag num">−${nf(x.pts)}</span></div>`).join('');
-  const rail=LTITLES.map((t,i)=>{const nx=LTITLES[i+1],st=L.lv>=t[0]&&(!nx||L.lv<nx[0])?'cur':L.lv>=t[0]?'done':'';return `<div class="pw ${st}"><span class="pn">${st==='done'?ic('check'):st==='cur'?'<em></em>':ic('lock')}</span><div class="pt"><div class="pth"><b>${t[1]}</b><span class="num">Niveau ${t[0]}</span></div><small>${st==='cur'?`Tu es ici : niveau ${L.lv}, ${nf(xt)} XP`:st==='done'?`Atteint · ${nf(lvAt(t[0]))} XP`:`Encore ${nf(lvAt(t[0])-xt)} XP · ${nf(lvAt(t[0]))} XP au total`}</small>${st==='cur'?`<div class="pbar" style="margin-top:8px"><i style="width:${Math.max(3,L.pct*100)}%"></i></div><small style="margin-top:6px">${nf(L.need)} XP avant le niveau ${L.lv+1}</small>`:''}</div></div>`}).join('');
+  const rail=LTITLES.map((t,i)=>{const nx=LTITLES[i+1],st=L.lv>=t[0]&&(!nx||L.lv<nx[0])?'cur':L.lv>=t[0]?'done':'';return `<div class="pw ${st}"><span class="pn">${st==='done'?ic('check'):st==='cur'?'<em></em>':ic('lock')}</span><div class="pt"><div class="pth"><b>${t[1]} <em class="pm">${t[2]}</em></b><span class="num">Niveau ${t[0]}</span></div><small>${st==='cur'?`Tu es ici : niveau ${L.lv}, ${nf(xt)} XP`:st==='done'?`Atteint · ${nf(lvAt(t[0]))} XP`:`Encore ${nf(lvAt(t[0])-xt)} XP · ${nf(lvAt(t[0]))} XP au total`}</small>${st==='cur'?`<div class="pbar" style="margin-top:8px"><i style="width:${Math.max(3,L.pct*100)}%"></i></div><small style="margin-top:6px">${nf(L.need)} XP avant le niveau ${L.lv+1}</small>`:''}</div></div>`}).join('');
   const seg=`<div class="seg" role="tablist">${XTABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="xpt" data-t="${t[0]}" role="tab">${t[1]}</button>`).join('')}</div>`;
   let body='';
   if(tab==='up'){
     body=`<section class="hero xh"><div class="xh-top"><span class="xh-chip">Jour ${dayN}</span><span class="xh-chip alt">${phase}</span></div>
       <div class="hero-main"><div class="rb"><svg viewBox="0 0 128 128" aria-hidden="true"><circle class="t" cx="64" cy="64" r="54"/><circle class="f" cx="64" cy="64" r="54" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.max(.02,L.pct))}"/></svg><div class="c"><b class="num">${L.lv}</b><span>NIVEAU</span></div></div>
-      <div class="xh-txt"><p class="xh-t">${lvTitle(L.lv)}</p><p class="xh-xp num">${nf(xt)}<small> XP</small></p><p class="xh-s">${nextT?`Prochain titre : ${nextT[1]}, niveau ${nextT[0]}`:'Titre maximal atteint'}</p></div></div>
+      <div class="xh-txt"><p class="xh-t">${lvTitle(L.lv)}</p><p class="xh-m">${lvMean(L.lv)}</p><p class="xh-xp num">${nf(xt)}<small> XP</small></p><p class="xh-s">${nextT?`Prochain : ${nextT[1]} (${nextT[2].toLowerCase()}), niveau ${nextT[0]}`:'Titre maximal atteint'}</p></div></div>
       <div class="xh-bar"><i style="width:${Math.max(2,L.pct*100)}%"></i></div><div class="xh-bl"><span>Niv. ${L.lv}</span><span class="num">${nf(L.cur)} / ${nf(L.span)} XP</span><span>Niv. ${L.lv+1}</span></div></section>
     <div class="xs card"><div><small>Aujourd'hui</small><b class="num">+${nf(xd.tot)}</b><em>XP</em></div><div><small>Série</small><b class="num">${streakFor('all')}</b><em>jours · record ${bestStreak(predFor('all'))}</em></div><div><small>Points</small><b class="num">${nf(pts)}</b><em>${PI.unl?'disponibles':'verrouillés'}</em></div></div>
     <div class="sec-h"><h3>Ton parcours</h3><span class="tiny">${LTITLES.filter(x=>L.lv>=x[0]).length} / ${LTITLES.length} titres</span></div><div class="card pad path">${rail}</div>
