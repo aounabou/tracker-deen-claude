@@ -306,6 +306,17 @@ b{font-weight:700}
 .bento .tile b{font-size:16px}.bento .tile b small{font-size:10px}
 .bento .tile span.l{font-size:10px;font-weight:700;letter-spacing:.01em}
 
+
+/* v26 : XP séparé, heures uniformes */
+.agi .tlm{width:100%}
+.agi .tlm small.sbr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.agi .tlm small.sbr span{min-width:0}
+.agi .tlm b .tt{display:flex;align-items:baseline;gap:8px;min-width:0}
+.xpb{flex:none;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.01em;color:var(--pfg);background:var(--pbg);padding:1px 6px;border-radius:99px;line-height:1.5;opacity:.9}
+.agi.done .xpb{color:var(--ink3);background:transparent;opacity:.8}
+.agi .tlt,.agn .tlt,.tli .tlt{font-size:13px;font-weight:700;color:var(--ink2)}
+.agn .tlt{color:var(--ink2)}
+
 /* Tuiles pastel */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 10px 11px;border-radius:22px;background:var(--tbg);color:var(--ink);text-align:left;min-width:0;transition:transform .15s}
@@ -1397,11 +1408,11 @@ function hcard(it,k,nowM){
   if(it.kind==='prayer'){const p=it.p,st=d.salah[p],open=k!==today()||t[p]<=n.h;tone=HT[p];ico=ic(PICO[p]);title=`${SALN[p]}<span class="kufi">${ARN[p]}</span>`;sub=st?SLBL[st]:open?'À cocher':'À venir';act='salq';data=`data-p="${p}"`;mact='shp';mdata=data;pop='s'+p;xp=XPS[st]||XPS.ontime;lock=!open&&!st;cls=`p-${p} ${st?'s-'+st:''}`}
   else if(it.kind==='task'){const x=it.t,c=catOf(x.proj);tone=TONE[x.proj]||'la';ico=`<span style="font-size:22px;line-height:1">${c.e}</span>`;title=esc(x.title);sub=`${durL(it.dur)}${x.rec?' ↻':''}`;act='ttog';data=`data-id="${x.id}" data-k="${k}"`;mact='edittask';mdata=`data-id="${x.id}"`;pop='t'+x.id;xp=tXP(x.prio);cls='pr'+x.prio}
   else if(it.kind==='hab'){const h=it.h,cnt=h.type==='count',v=(d.hv||{})[h.id]||0;tone=TONE[h.cat]||'la';ico=`<span style="font-size:22px;line-height:1">${h.e}</span>`;title=esc(h.name);sub=cnt?`${v}/${h.target} ${esc(h.unit)}`:'Habitude';act='hab';data=`data-id="${h.id}"`;mact='go';mdata='data-v="track" data-sub="habits"';pop='h'+h.id;xp=XP_H}
-  else if(it.kind==='quran'){tone='bu';ico=ic('book');title='Quran';const u=S.quran.unit==='minutes'?'min':S.quran.unit;sub=d.quran.done?`${d.quran.amt} ${d.quran.u==='minutes'?'min':(d.quran.u||'pages')} lus`:S.qt?'Minuteur en cours':'Lecture chronométrée';act='quran';mact='go';mdata='data-v="track" data-sub="quran"';pop='quran';xp=XP_Q}
-  else{const w=it.kind;tone=w==='am'?'pe':'la';ico=ic(w==='am'?'sunrise':'moon');title=w==='am'?'Adhkar du matin':'Adhkar du soir';sub=d[w]?'Terminés':'À compter dans l\'app';act='adhtog';data=`data-w="${w}"`;mact='go';mdata=`data-v="track" data-sub="dhikr" data-w="${w}"`;pop=w;xp=XP_A}
+  else if(it.kind==='quran'){tone='bu';ico=ic('book');title='Quran';const u=S.quran.unit==='minutes'?'min':S.quran.unit;sub=d.quran.done?`${d.quran.amt} ${d.quran.u==='minutes'?'min':(d.quran.u||'pages')} lus`:S.qt?'Minuteur en cours':'Chronométrée';act='quran';mact='go';mdata='data-v="track" data-sub="quran"';pop='quran';xp=XP_Q}
+  else{const w=it.kind;tone=w==='am'?'pe':'la';ico=ic(w==='am'?'sunrise':'moon');title=w==='am'?'Adhkar du matin':'Adhkar du soir';sub=d[w]?'Terminés':'À compter';act='adhtog';data=`data-w="${w}"`;mact='go';mdata=`data-v="track" data-sub="dhikr" data-w="${w}"`;pop=w;xp=XP_A}
   const ph=it.kind==='prayer'?50:Math.min(150,Math.max(50,Math.round(it.dur*1.05)));
   const live=nowM!=null&&nowM>=it.start&&nowM<it.start+it.dur&&!it.done;
-  return `<div class="agi ${cls} ${it.done?'done':''} ${live?'live':''} ${it.sug?'sug':''} ${lock?'lock':''} ${POP===pop?'pop':''}" style="--pbg:var(--${tone}-bg);--pfg:var(--${tone}-fg);--ph:${ph}px"><span class="tlt">${minT(it.start)}</span><span class="tlp">${ico}</span><button class="tlm" data-act="${mact}" ${mdata}><b>${title}</b><small>${sub} · <span class="xpt">+${xp} XP</span></small></button><button class="tlc" data-act="${act}" ${data} aria-label="Cocher : ${esc(title.replace(/<[^>]+>/g,''))}">${ic('check')}</button></div>`;
+  return `<div class="agi ${cls} ${it.done?'done':''} ${live?'live':''} ${it.sug?'sug':''} ${lock?'lock':''} ${POP===pop?'pop':''}" style="--pbg:var(--${tone}-bg);--pfg:var(--${tone}-fg);--ph:${ph}px"><span class="tlt">${minT(it.start)}</span><span class="tlp">${ico}</span><button class="tlm" data-act="${mact}" ${mdata}><b><span class="tt">${title}</span></b><small class="sbr"><span>${sub}</span><i class="xpb">+${xp} XP</i></small></button><button class="tlc" data-act="${act}" ${data} aria-label="Cocher : ${esc(title.replace(/<[^>]+>/g,''))}">${ic('check')}</button></div>`;
 }
 function hourPlan(k){
   const isT=k===today(),n=nowIn(S.loc.tz),nowM=Math.round(n.h*60),t=ptimes(k),d=day(k),items=[];
