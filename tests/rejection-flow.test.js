@@ -16,7 +16,7 @@ await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/
 await p.goto('file:///home/claude/tracker-deen/app.html');await p.waitForTimeout(400);
 await p.click('[data-act="obgo"]');await p.waitForTimeout(400);
 const go=v=>p.evaluate(v=>{const e=document.createElement('button');e.dataset.act='go';e.dataset.v=v;document.body.appendChild(e);e.click()},v);
-await go('xp');await p.waitForTimeout(300);
+await go('xp');await p.waitForTimeout(300);await p.click('[data-act="xpt"][data-t="shop"]');await p.waitForTimeout(300);
 await p.fill('[data-bind="acctmail"]','a@b.fr');await p.fill('[data-bind="acctpw"]','motdepasse1');
 await p.click('[data-act="signin"]');await p.waitForTimeout(600);
 console.log('logged:',await p.evaluate(()=>JSON.parse(localStorage.getItem('tracker-deen-v1')).acct.on));

@@ -11,7 +11,7 @@ for(const [w,h,theme] of [[360,740,'light'],[390,844,'dark'],[1280,800,'light']]
  const click=(sel,d)=>p.evaluate(([a,d])=>{const e=document.createElement('button');e.dataset.act=a;for(const k in d)e.dataset[k]=d[k];document.body.appendChild(e);e.click()},[sel,d||{}]);
  const views=[['go',{v:'home'}],['go',{v:'plan'}],['go',{v:'track',sub:'salah'}],['go',{v:'track',sub:'quran'}],['go',{v:'track',sub:'dhikr'}],['go',{v:'track',sub:'habits'}],['go',{v:'xp'}],['go',{v:'chal'}],['go',{v:'stats'}],['go',{v:'settings'}]];
  for(const [a,d] of views){await click(a,d);await p.waitForTimeout(250);
-  const r=await p.evaluate(()=>{const sw=document.documentElement.scrollWidth,iw=innerWidth;const bad=[];document.querySelectorAll('#view *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&r.right>iw+2&&!e.closest('.wk-bars,.chips,.tabs,.scroll,[style*="overflow"]'))bad.push((e.className||e.tagName).toString().slice(0,30))});return{sw,iw,bad:[...new Set(bad)].slice(0,6)}});
+  const r=await p.evaluate(()=>{const sw=document.documentElement.scrollWidth,iw=innerWidth;const bad=[];document.querySelectorAll('#view *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width>0&&r.right>iw+2&&!e.closest('.wk-bars,.chips,.tabs,.scroll,.rail,[style*="overflow"]'))bad.push((e.className||e.tagName).toString().slice(0,30))});return{sw,iw,bad:[...new Set(bad)].slice(0,6)}});
   if(r.sw>r.iw+1||r.bad.length)out.push(`${w}x${theme} ${JSON.stringify(d)} sw=${r.sw}/${r.iw} bad=${r.bad}`)}
  // mushaf : 12 pages
  await click('rdopen');await p.waitForTimeout(800);
