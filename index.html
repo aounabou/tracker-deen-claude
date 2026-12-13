@@ -317,6 +317,17 @@ b{font-weight:700}
 .agi .tlt,.agn .tlt,.tli .tlt{font-size:13px;font-weight:700;color:var(--ink2)}
 .agn .tlt{color:var(--ink2)}
 
+
+/* v27 : prières séparées du niveau */
+.pn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pn2 .pc{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:11px 14px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s}
+.pn2 .pc:active{transform:scale(.98)}
+.pn2 .pc.now{background:var(--accent);color:var(--accentInk);border-color:transparent}
+.pn2 .pc small{font-size:11px;font-weight:700;opacity:.75;white-space:nowrap}
+.pn2 .pc b{display:flex;align-items:baseline;gap:7px;font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.pn2 .pc b .kufi{font-size:15px;font-weight:500;opacity:.7}
+.pn2 .pc em{font-style:normal;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+
 /* Tuiles pastel */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 10px 11px;border-radius:22px;background:var(--tbg);color:var(--ink);text-align:left;min-width:0;transition:transform .15s}
@@ -1448,7 +1459,9 @@ function vHome(){
   const hasOpen=S.habits.some(h=>habActive(h,k)&&!d.habits[h.id]);
   const hero=`<section class="hero hc"><div class="hc-row"><button class="rb" data-act="go" data-v="xp" aria-label="Voir mon niveau"><svg viewBox="0 0 128 128" aria-hidden="true"><circle class="t" cx="64" cy="64" r="54"/><circle class="f" cx="64" cy="64" r="54" stroke-dasharray="${C}" stroke-dashoffset="${UI.cu&&!reduce?C:offL}" data-off="${offL}"/></svg><span class="c"><b class="num">${L.lv}</b></span></button>
   <div class="hc-t"><p class="hc-l">Niveau ${L.lv} · ${lvTitle(L.lv)}</p><div class="hc-bar"><i style="width:${Math.max(3,Math.round(L.pct*100))}%"></i></div><p class="hc-s num">${nf(L.need)} XP pour le niveau ${L.lv+1}</p></div>${hasOpen?`<button class="hc-ck" data-act="checkall" aria-label="Cocher mes habitudes">${ic('check')}</button>`:''}</div>
-  <button class="np" data-act="go" data-v="track" data-sub="salah"><span class="kufi">${ARN[nx.p]}</span><span><b>${SALN[nx.p]}</b><small id="nxc">dans ${fmtIn(nx.in)}</small></span><span class="tm num">${fmtT(nx.t)}</span></button></section>`;
+</section>`;
+  const ni=SAL.indexOf(nx.p),aft=ni<SAL.length-1?{p:SAL[ni+1],t:ptimes(nx.day)[SAL[ni+1]]}:{p:SAL[0],t:ptimes(addDays(nx.day,1))[SAL[0]]};
+  const prayers=`<div class="pn2"><button class="pc now" data-act="go" data-v="track" data-sub="salah"><small>Prochaine · <span id="nxc">dans ${fmtIn(nx.in)}</span></small><b>${SALN[nx.p]}<span class="kufi">${ARN[nx.p]}</span></b><em class="num">${fmtT(nx.t)}</em></button><button class="pc" data-act="go" data-v="track" data-sub="salah"><small>Ensuite</small><b>${SALN[aft.p]}<span class="kufi">${ARN[aft.p]}</span></b><em class="num">${fmtT(aft.t)}</em></button></div>`;
   const bento=`<div class="bento">
    <button class="tile t-pe" data-act="go" data-v="stats"><b class="num">${gs}<small>j</small></b><span class="l">Série</span></button>
    <button class="tile t-bu" data-act="go" data-v="xp"><b class="num">${nf(pts)}</b><span class="l">Points</span></button>
@@ -1456,7 +1469,7 @@ function vHome(){
    <button class="tile t-mi" data-act="go" data-v="stats"><b class="num">${Math.round(u.done/u.total*100)}<small>%</small></b><span class="l">Journée</span></button></div>`;
   const plan=hourPlan(k);
   let wkN=0;const wk=[6,5,4,3,2,1,0].map(i=>{const kk=addDays(k,-i),s=kk<S.installDate?0:score(kk);if(s>=.5)wkN++;return `<div class="wk-c ${i===0?'today':''}"><div class="wk-t"><i style="height:${s>0?Math.max(8,s*100):0}%"></i></div><span>${fmtD(kk,{weekday:'narrow'}).toUpperCase()}</span></div>`}).join('');
-  return `${greet}${hero}${bento}
+  return `${greet}${hero}${prayers}${bento}
   <div class="sec-h"><h3>Ma journée, heure par heure</h3><button class="tiny" data-act="go" data-v="plan">Agenda</button></div>${plan.html}
   ${plan.un?`<div class="sec-h"><h3>Dans la journée</h3><span class="tiny muted">${plan.unOpen} à faire</span></div><div class="list">${plan.un}</div>`:''}
   <button class="btn soft block" style="margin-top:14px" data-act="newtask" data-date="${k}">${ic('plus')} Ajouter à ma journée</button>
