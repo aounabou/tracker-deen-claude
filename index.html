@@ -151,6 +151,32 @@
 .tag.ok{background:var(--accent);color:var(--accentInk)}
 .dots{display:grid;grid-template-columns:repeat(15,1fr);gap:5px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line)}.dots i.on{background:var(--accent);border-color:var(--accent)}
 .card .pb,.xs .pb{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.card .pb i{display:block;height:100%;background:var(--accent);border-radius:6px}
+
+/* ---- Parcours vertical + liste de succès ---- */
+.path{padding:14px 16px}
+.pw{position:relative;display:flex;gap:14px;padding:0 0 18px}.pw:last-child{padding-bottom:0}
+.pw::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:3px;border-radius:3px;background:var(--line)}.pw:last-child::before{display:none}.pw.done::before{background:var(--accent)}
+.pn{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--ink3);border:2px solid var(--line)}
+.pw.done .pn{background:var(--accent);color:var(--accentInk);border-color:var(--accent)}
+.pw.cur .pn{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}.pw.cur .pn em{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.pt{flex:1;min-width:0;padding-top:1px}.pth{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.pth b{font-size:17px;font-weight:800;letter-spacing:-.01em}.pth span{font-size:13px;font-weight:700;color:var(--ink2)}
+.pt small{display:block;font-size:13px;line-height:1.35;color:var(--ink2);margin-top:2px}
+.pw:not(.done):not(.cur) .pth b,.pw:not(.done):not(.cur) .pth span{color:var(--ink3)}
+.pw.cur{background:color-mix(in srgb,var(--accent) 9%,transparent);margin:0 -8px 18px;padding:12px 8px;border-radius:18px}.pw.cur::before{left:27px;top:52px;bottom:-18px}
+.ach-ch{margin:2px 0 0;padding-bottom:2px}
+.ach-sg button{font-size:14.5px}.ach-sg .num{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.08);font-size:12px}
+.aclist{display:flex;flex-direction:column;gap:10px}
+.acr{--tc:#B87A44;display:flex;gap:14px;padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.acr[data-t="2"]{--tc:#8E9AA6}.acr[data-t="3"]{--tc:#D4A63A}.acr[data-t="4"]{--tc:#4FB6A0}.acr[data-t="5"]{--tc:#8E6FE0}
+.acr .aci{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--ink3);border:2.5px solid color-mix(in srgb,var(--tc) 45%,var(--line))}
+.acr.on .aci{background:var(--tc);color:#fff;border-color:var(--tc)}
+.acr .acb{flex:1;min-width:0}.acr .acrh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.acr .acrh b{font-size:15.5px;font-weight:800;line-height:1.25}.acr .acx{flex:none;font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface2);color:var(--ink2)}.acr.on .acx{background:color-mix(in srgb,var(--tc) 20%,transparent);color:var(--ink)}
+.acr p{margin:3px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink2)}
+.acr .acp{height:7px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:10px}.acr .acp i{display:block;height:100%;border-radius:7px;background:var(--tc)}
+.acr .acpn{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--ink2)}.acr .acpn span:last-child{color:var(--ink3);font-weight:600}
+.acr .acdn{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ink2)}.acr .acdn svg.i{width:14px;height:14px;color:var(--tc)}
 </style></head><body>
 <title>Tracker Deen</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -995,7 +1021,7 @@ function buildAch(){
   add(fam('hn','hb','check','Mes habitudes',[1,3,5,10],x=>x.hn,n=>n+' habitude'+(n>1?'s':'')+' créée'+(n>1?'s':''),n=>n===1?'Une graine':n+' habitudes'));
   add(fam('ha','hb','check','Tout coché',[1,7,30],x=>x.hall,n=>n+' jour'+(n>1?'s':'')+' avec toutes tes habitudes (3 minimum)',n=>'Habitudes complètes · '+n));
   add(fam('ac','hb','calendar','Jours actifs',[1,7,14,30,66,100,200,365],x=>x.active,n=>n+' jour'+(n>1?'s':'')+' avec au moins une action',n=>n===1?'Premier pas':'Présence · '+(MS[n]||n+' jours')));
-  add(fam('sa','cs','flame','Constance',[3,7,14,21,30,40,66,100,200,365],x=>x.sAll,n=>n+' jours de série',n=>'Série · '+(MS[n]||n+' jours')));
+  add(fam('sa','cs','flame','Constance',[3,7,14,21,30,40,66,100,200,365],x=>x.sAll,n=>n+' jours de série',n=>'Constance · '+(MS[n]||n+' jours')));
   add(fam('fu','cs','star','Journées complètes',[1,7,30,66],x=>x.full,n=>n+' journée'+(n>1?'s':'')+' entièrement cochée'+(n>1?'s':''),n=>'Parfait · '+n));
   add(fam('sv','cs','lock','Série vérifiée',[7,30,66],x=>x.srv,n=>n+' jours d\'actions vérifiées (compte connecté)',n=>'Vérifié · '+(MS[n]||n)));
   add(fam('bk','cs','flame','Reprise',[1,3],x=>x.back,n=>n===1?'Revenir après une pause, sans culpabilité':'Reprendre '+n+' fois après une pause',n=>n===1?'Revenir':'Toujours debout'));
@@ -1023,17 +1049,22 @@ function stats(){
   o.srv=(S.srv&&S.srv.best)||0;o.xt=xpTot();o.lv=lvInfo(o.xt).lv;return o}
 function checkAch(){S.ach=S.ach||{};_S=stats();const nw=[];for(let it=0;it<4;it++){let ch=false;for(const a of ACHL()){if(!S.ach[a.id]&&a.v()>=a.t){S.ach[a.id]=today();nw.push(a);ch=true}}if(!ch)break;_S.xt=xpTot();_S.lv=lvInfo(_S.xt).lv}return nw}
 const ACATS=[['pr','Prière','moon'],['qu','Quran','book'],['dh','Adhkar et dhikr','sun'],['hb','Habitudes et tâches','check'],['cs','Constance','flame'],['lv','Niveaux et XP','star'],['ap','Découverte','pin']];
-function achUI(inTab){
-  _S=stats();const A=ACHL(),got=S.ach||{},un=A.filter(a=>got[a.id]);
-  const card=a=>{const ok=!!got[a.id],v=ok?a.t:Math.min(a.t,a.v()),pct=Math.round(v/a.t*100);return `<div class="bdg ${ok?'on':''}" data-t="${a.tier}"><span class="bi">${ic(ok?a.ic:'lock')}</span><b>${esc(a.name)}</b><small>${esc(a.d)}</small>${ok?`<em class="bx">+${a.xp} XP</em>`:`<div class="bp"><i style="width:${pct}%"></i></div><em class="bx">${nf(v)} / ${nf(a.t)}</em>`}</div>`};
-  const next=A.filter(a=>!got[a.id]).map(a=>({a,r:Math.min(1,a.v()/a.t)})).sort((x,y)=>y.r-x.r).slice(0,3).map(x=>x.a);
-  const last=un.slice().sort((x,y)=>(got[y.id]>got[x.id]?1:got[y.id]<got[x.id]?-1:y.tier-x.tier)).slice(0,3);
-  const cats=ACATS.map(c=>{const l=A.filter(a=>a.cat===c[0]),n=l.filter(a=>got[a.id]).length;return `<details class="achc" data-c="${c[0]}" ${UI.achO&&UI.achO[c[0]]?'open':''}><summary><span class="bi">${ic(c[2])}</span><b>${c[1]}</b><span class="tag num">${n} / ${l.length}</span></summary><div class="bdgs">${l.map(card).join('')}</div></details>`}).join('');
-  return `${inTab?'':`<div class="sec-h"><h3>Succès</h3><span class="tiny num">${un.length} / ${A.length}</span></div>`}
-  ${last.length?`<p class="eyebrow" style="margin:0 2px 6px">Derniers débloqués</p><div class="bdgs" style="margin-bottom:14px">${last.map(card).join('')}</div>`:''}
-  <p class="eyebrow" style="margin:0 2px 6px">Les plus proches</p><div class="bdgs" style="margin-bottom:14px">${next.map(card).join('')}</div>
-  <div class="stack" style="gap:8px">${cats}</div>
-  <p class="tiny muted" style="margin-top:10px">Chaque succès donne de l'XP une seule fois (10 à 250). Cet XP fait monter ton niveau, mais ne donne pas de points pour la boutique : seules les actions vérifiées en donnent.</p>`}
+const TNAME=['','Bronze','Argent','Or','Turquoise','Améthyste'];
+function achUI(){
+  _S=stats();const A=ACHL(),got=S.ach||{},cat=UI.ac||'all',st=UI.as||'todo',lim=UI.an||20;
+  const prog=a=>got[a.id]?1:Math.min(1,a.v()/a.t);
+  let l=A.filter(a=>(cat==='all'||a.cat===cat)&&(st==='done'?!!got[a.id]:!got[a.id]));
+  if(st==='done')l.sort((x,y)=>(got[y.id]>got[x.id]?1:got[y.id]<got[x.id]?-1:y.tier-x.tier));else l.sort((x,y)=>prog(y)-prog(x)||x.tier-y.tier);
+  const nDone=A.filter(a=>(cat==='all'||a.cat===cat)&&got[a.id]).length,nAll=A.filter(a=>cat==='all'||a.cat===cat).length;
+  const row=a=>{const ok=!!got[a.id],v=Math.min(a.t,a.v()),pc=Math.round(prog(a)*100);
+    return `<div class="acr ${ok?'on':''}" data-t="${a.tier}"><span class="aci">${ic(ok?a.ic:'lock')}</span><div class="acb"><div class="acrh"><b>${esc(a.name)}</b><span class="acx">+${a.xp} XP</span></div><p>${esc(a.d)}</p>${ok?`<small class="acdn">${ic('check')} Débloqué le ${got[a.id].split('-').reverse().join('/')} · ${TNAME[a.tier]}</small>`:`<div class="acp"><i style="width:${Math.max(3,pc)}%"></i></div><small class="acpn"><span class="num">${nf(v)} / ${nf(a.t)}</span><span>${TNAME[a.tier]}</span></small>`}</div></div>`};
+  const chips=[['all','Tous','star']].concat(ACATS.map(c=>[c[0],c[1],c[2]])).map(c=>`<button class="chip ${cat===c[0]?'on':''}" data-act="acat" data-c="${c[0]}">${c[1]}</button>`).join('');
+  return `<div class="chips ach-ch">${chips}</div>
+  <div class="seg ach-sg" role="tablist"><button class="${st==='todo'?'on':''}" data-act="ast" data-s="todo">À débloquer</button><button class="${st==='done'?'on':''}" data-act="ast" data-s="done">Débloqués <span class="num">${nDone}</span></button></div>
+  <p class="tiny muted" style="margin:2px 4px 0">${st==='todo'?'Les plus proches en premier.':'Les plus récents en premier.'} ${nDone} / ${nAll} dans cette catégorie.</p>
+  <div class="aclist">${l.length?l.slice(0,lim).map(row).join(''):`<div class="card pad" style="text-align:center"><p class="muted">${st==='todo'?'Tout est débloqué ici. Macha\'Allah.':'Rien de débloqué ici pour l\'instant. Chaque petit pas compte.'}</p></div>`}</div>
+  ${l.length>lim?`<button class="btn soft block" data-act="amore">Voir ${Math.min(20,l.length-lim)} de plus <span class="muted">(${l.length-lim} restants)</span></button>`:''}
+  <p class="tiny muted" style="margin-top:4px">Chaque succès donne de l'XP une seule fois (10 à 250). Cet XP fait monter ton niveau, mais ne donne pas de points pour la boutique : seules les actions vérifiées en donnent.</p>`}
 const STG=[[.9,'Ancrée'],[.7,'Presque automatique'],[.45,'Elle prend racine'],[.2,'En construction'],[0,'Étincelle']];
 function ema(fn,from){const t=today();let v=0;for(let i=diffDays(from,t);i>=0;i--){const k=addDays(t,-i),r=fn(k);if(r===null)continue;if(k===t&&!r)continue;v+=(r-v)*.05}return v}
 function ancrageUI(){
@@ -22747,7 +22778,7 @@ function vXp(){
   const avgV=days.reduce((a,kk)=>a+xpParts(kk).ver,0)/14;
   const shop=SHOP.map(p=>{const pc=Math.min(100,pts/p[3]*100);return `<div class="prod"><span class="pe">${p[0]}</span><div class="grow"><b>${p[1]}</b><small>${p[2]}${avgV>0?` · ≈ ${Math.ceil(p[3]/avgV)} j à ton rythme`:''}</small><div class="pb"><i style="width:${pc}%"></i></div></div><div class="pr"><b class="num">${nf(p[3])} pts</b><small>−${p[4]} %</small></div></div>`}).join('');
   const hist=(S.spent||[]).slice().reverse().slice(0,8).map(x=>`<div class="erow"><b>${esc(x.label)}</b><span class="tag num">−${nf(x.pts)}</span></div>`).join('');
-  const rail=LTITLES.map((t,i)=>{const nx=LTITLES[i+1],st=L.lv>=t[0]&&(!nx||L.lv<nx[0])?'cur':L.lv>=t[0]?'done':'';return `<div class="rn ${st}"><span class="rd">${st==='done'?ic('check'):st==='cur'?'<em></em>':ic('lock')}</span><b>${t[1]}</b><small>Niv. ${t[0]}</small><small class="num">${nf(lvAt(t[0]))} XP</small></div>`}).join('');
+  const rail=LTITLES.map((t,i)=>{const nx=LTITLES[i+1],st=L.lv>=t[0]&&(!nx||L.lv<nx[0])?'cur':L.lv>=t[0]?'done':'';return `<div class="pw ${st}"><span class="pn">${st==='done'?ic('check'):st==='cur'?'<em></em>':ic('lock')}</span><div class="pt"><div class="pth"><b>${t[1]}</b><span class="num">Niveau ${t[0]}</span></div><small>${st==='cur'?`Tu es ici : niveau ${L.lv}, ${nf(xt)} XP`:st==='done'?`Atteint · ${nf(lvAt(t[0]))} XP`:`Encore ${nf(lvAt(t[0])-xt)} XP · ${nf(lvAt(t[0]))} XP au total`}</small>${st==='cur'?`<div class="pbar" style="margin-top:8px"><i style="width:${Math.max(3,L.pct*100)}%"></i></div><small style="margin-top:6px">${nf(L.need)} XP avant le niveau ${L.lv+1}</small>`:''}</div></div>`}).join('');
   const seg=`<div class="seg" role="tablist">${XTABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="xpt" data-t="${t[0]}" role="tab">${t[1]}</button>`).join('')}</div>`;
   let body='';
   if(tab==='up'){
@@ -22756,7 +22787,7 @@ function vXp(){
       <div class="xh-txt"><p class="xh-t">${lvTitle(L.lv)}</p><p class="xh-xp num">${nf(xt)}<small> XP</small></p><p class="xh-s">${nextT?`Prochain titre : ${nextT[1]}, niveau ${nextT[0]}`:'Titre maximal atteint'}</p></div></div>
       <div class="xh-bar"><i style="width:${Math.max(2,L.pct*100)}%"></i></div><div class="xh-bl"><span>Niv. ${L.lv}</span><span class="num">${nf(L.cur)} / ${nf(L.span)} XP</span><span>Niv. ${L.lv+1}</span></div></section>
     <div class="xs card"><div><small>Aujourd'hui</small><b class="num">+${nf(xd.tot)}</b><em>XP</em></div><div><small>Série</small><b class="num">${streakFor('all')}</b><em>jours · record ${bestStreak(predFor('all'))}</em></div><div><small>Points</small><b class="num">${nf(pts)}</b><em>${PI.unl?'disponibles':'verrouillés'}</em></div></div>
-    <div class="sec-h"><h3>Ton parcours</h3><span class="tiny">${lvTitle(L.lv)}</span></div><div class="rail">${rail}</div>
+    <div class="sec-h"><h3>Ton parcours</h3><span class="tiny">${LTITLES.filter(x=>L.lv>=x[0]).length} / ${LTITLES.length} titres</span></div><div class="card pad path">${rail}</div>
     <div class="sec-h"><h3>XP des 14 derniers jours</h3><span class="tiny num">moy. ${avg14} / jour</span></div><div class="card wk"><div class="wk-bars xp14">${bars}</div></div>
     ${ancrageUI()}
     <details class="card pad xe"><summary><b>Comment gagner de l'XP</b><span class="tag">10 sources</span></summary><div style="margin-top:8px">${earn}<p class="tiny muted" style="margin-top:10px">1 XP vérifié = 1 point. Seules les actions avec preuve (photo, minuteur, compteur) rapportent des points pour la boutique. Les habitudes et tâches déclarées font monter ton niveau, jusqu'à ${XP_TCAP} XP de tâches par jour. Décocher retire l'XP.</p></div></details>`;
@@ -22765,7 +22796,7 @@ function vXp(){
     const TN=['','Bronze','Argent','Or','Turquoise','Améthyste'];
     body=`<section class="card pad xa"><div class="xa-r"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="t"/><circle cx="36" cy="36" r="30" class="f" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-pc)}"/></svg><b class="num">${Math.round(pc*100)}<small>%</small></b></div>
       <div class="grow"><p class="xa-n num">${un.length} <small>/ ${A.length} succès</small></p><p class="tiny muted">+${nf(xa)} XP gagnés grâce à eux</p><div class="xa-t">${tn.map(t=>`<span class="bdg-t" data-t="${t[0]}" title="${TN[t[0]]}"><i></i>${t[1]}<small>/${t[2]}</small></span>`).join('')}</div></div></section>
-      ${achUI(true)}`;
+      ${achUI()}`;
   }else{
     const run=Math.min(VERN,PI.unl?VERN:PI.run);
     body=`<section class="card pad pc"><div class="pc-top"><div><small>Points disponibles</small><b class="num">${nf(pts)}</b></div><span class="tag ${PI.unl?'ok':''}">${PI.unl?'Débloqués':'Verrouillés'}</span></div>
@@ -22877,6 +22908,9 @@ function act(a,el,ev){
   const D=el.dataset,k0=today();
   switch(a){
   case 'go':UI.enter=true;UI.cu=D.v==='home';UI.view=D.v;if(D.sub)UI.sub=D.sub;if(D.w&&D.sub==='dhikr')UI.dsub=D.w;UI.arm=null;render();window.scrollTo(0,0);break;
+  case 'acat':UI.ac=D.c;UI.an=20;render();break;
+  case 'ast':UI.as=D.s;UI.an=20;render();break;
+  case 'amore':UI.an=(UI.an||20)+20;render();break;
   case 'xpt':UI.xpt=D.t;render();window.scrollTo(0,0);break;
   case 'sub':UI.sub=D.sub;UI.arm=null;render();break;
   case 'checkall':checkAll(ev);break;
