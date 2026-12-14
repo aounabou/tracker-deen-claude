@@ -320,13 +320,37 @@ b{font-weight:700}
 
 /* v27 : prières séparées du niveau */
 .pn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.pn2 .pc{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:11px 14px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s}
+.pn2 .pc{display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:11px 14px 12px;border-radius:20px;background:var(--surface);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s}
 .pn2 .pc:active{transform:scale(.98)}
 .pn2 .pc.now{background:var(--accent);color:var(--accentInk);border-color:transparent}
 .pn2 .pc small{font-size:11px;font-weight:700;opacity:.75;white-space:nowrap}
 .pn2 .pc b{display:flex;align-items:baseline;gap:7px;font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
 .pn2 .pc b .kufi{font-size:15px;font-weight:500;opacity:.7}
 .pn2 .pc em{font-style:normal;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+
+
+/* v28 : Agenda en grille horaire */
+.gr{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:14px 12px 14px 0;overflow:hidden}
+.gin{position:relative;margin-left:52px;touch-action:manipulation}
+.gl{position:absolute;left:-52px;right:0;height:0;border-top:1px solid var(--line);pointer-events:none}
+.gl span{position:absolute;left:0;top:-8px;width:44px;text-align:right;font-size:11px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums;background:var(--surface);padding-right:2px;line-height:16px}
+.gb{position:absolute;left:0;right:0;text-align:left;border-radius:10px;padding:4px 8px;overflow:hidden;background:var(--pbg);color:var(--ink);border-left:3px solid var(--pfg);display:block;min-width:0}
+.gb b{display:flex;align-items:baseline;gap:6px;font-size:13.5px;font-weight:700;line-height:1.25;letter-spacing:-.005em;min-width:0}
+.gb small{display:block;font-size:11.5px;color:var(--ink2);margin-top:1px;font-weight:500}
+.gb .te{font-size:13px;margin-right:5px}
+.gb.pr{z-index:1;background:color-mix(in srgb,var(--pbg) 55%,transparent);border-left-color:color-mix(in srgb,var(--pfg) 70%,transparent);padding:3px 8px;display:flex;align-items:center}
+.gb.pr b{width:100%;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.gb.pr b .kufi{font-size:13px;font-weight:500;color:var(--ink3)}
+.gb.pr b em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;color:var(--ink3)}
+.gb.tk{z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.gb.tk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gb.done{opacity:.5}.gb.done b{text-decoration:line-through;text-decoration-color:var(--ink3)}
+.gb:active{filter:brightness(.97)}
+.gnow{position:absolute;left:-52px;right:0;height:0;z-index:3;pointer-events:none}
+.gnow i{position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--lime);border-radius:2px}
+.gnow span{position:absolute;left:0;top:-9px;width:44px;text-align:right;font-size:11px;font-weight:800;color:var(--accent);background:var(--surface);line-height:18px;padding-right:2px;z-index:1}
+:root:not([data-theme="light"]) .gnow span{color:var(--lime)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .gnow span{color:var(--accent)}}
 
 /* Tuiles pastel */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -1674,6 +1698,27 @@ function agItem(it,k,isT,nowM){
   if(live){const f=Math.round((nowM-it.start)/it.dur*100);st+=`;--fillbg:linear-gradient(to bottom,color-mix(in srgb,var(--pfg) 40%,var(--pbg)) ${f}%,var(--pbg) ${f}%)`}
   return `<div class="${cls} ${it.done?'done':''} ${live?'live':''} ${POP==='s'+it.p||POP==='t'+(it.t&&it.t.id)?'pop':''}" style="${st};--ph:${ph}px"><span class="tlt">${minT(it.start)}</span><span class="tlp">${pill}</span>${main}${chk}</div>`;
 }
+const GHP=60;
+function vGrid(k){
+  const isT=k===today(),n=nowIn(S.loc.tz),nowM=Math.round(n.h*60),items=dayItems(k);
+  const mn=items.length?Math.min(...items.map(i=>i.start)):360,mx=items.length?Math.max(...items.map(i=>i.start+i.dur)):1320;
+  const H0=Math.max(0,Math.floor(Math.min(mn,360,isT?nowM:1e9)/60)),H1=Math.min(24,Math.max(Math.ceil(Math.max(mx,1320,isT?nowM+30:0)/60),H0+8)),tot=(H1-H0)*GHP;
+  const Y=m=>(m-H0*60)/60*GHP;
+  let hl='';for(let h=H0;h<=H1;h++)hl+=`<div class="gl" style="top:${(h-H0)*GHP}px"><span>${h<24?pad(h)+':00':''}</span></div>`;
+  const pr=items.filter(i=>i.kind==='prayer'),tk=items.filter(i=>i.kind!=='prayer');
+  // colonnes pour les tâches qui se chevauchent
+  const cols=[];let cl=[],clEnd=0;
+  tk.forEach(it=>{if(cl.length&&it.start>=clEnd){cols.push(cl);cl=[];clEnd=0}cl.push(it);clEnd=Math.max(clEnd,it.start+it.dur)});if(cl.length)cols.push(cl);
+  let blocks='';
+  pr.forEach(it=>{const p=it.p,tn=HT[p],h=Math.max(26,it.dur/60*GHP-2);
+    blocks+=`<button class="gb pr ${it.done?'done':''}" style="top:${Y(it.start)}px;height:${h}px;--pbg:var(--${tn}-bg);--pfg:var(--${tn}-fg)" data-act="shk" data-p="${p}" data-k="${k}"><b>${it.done?'✓ ':''}${SALN[p]}<span class="kufi">${ARN[p]}</span><em class="num">${fmtT(it.start/60)}</em></b></button>`});
+  cols.forEach(g=>{const lanes=[];g.forEach(it=>{let l=lanes.findIndex(e=>e<=it.start);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=it.start+it.dur;it._l=l});
+    const nl=lanes.length;
+    g.forEach(it=>{const x=it.t,c=catOf(x.proj),tone=TONE[x.proj]||'la',h=Math.max(30,it.dur/60*GHP-2),w=100/nl,end=it.start+it.dur;
+      blocks+=`<button class="gb tk ${it.done?'done':''} pr${x.prio}" style="top:${Y(it.start)}px;height:${h}px;left:calc(${it._l*w}% + ${it._l?2:0}px);width:calc(${w}% - ${nl>1?3:0}px);--pbg:var(--${tone}-bg);--pfg:var(--${tone}-fg)" data-act="edittask" data-id="${x.id}"><b><span class="te">${c.e}</span>${esc(x.title)}</b>${h>=46?`<small class="num">${minT(it.start)}–${minT(end)}${x.rec?' · ↻':''}</small>`:''}</button>`})});
+  const now=isT?`<div class="gnow" style="top:${Y(nowM)}px"><span class="num">${minT(nowM)}</span><i></i></div>`:'';
+  return `<div class="gr"><div class="gin" style="height:${tot}px" data-act="gridadd" data-k="${k}" data-h0="${H0}">${hl}${blocks}${now}</div></div>`;
+}
 function vTimeline(k){
   const isT=k===today(),n=nowIn(S.loc.tz),nowM=Math.round(n.h*60),items=dayItems(k);let h='',nd=!isT,prevEnd=null;
   const nowRow=`<div class="agn"><span class="tlt">${minT(nowM)}</span><span class="nowdot"></span><span class="nowl">Maintenant</span></div>`;
@@ -1700,16 +1745,14 @@ function monthAg(){
 }
 function dayBody(k){
   const T=tasksOn(k),isT=k===today(),d=day(k),tdn=T.filter(x=>tDone(x,k)).length,habs=S.habits.filter(h=>habActive(h,k)),hdn=habs.filter(h=>d.habits[h.id]).length;
-  const sum=`<div class="card pad row-flex between"><div><p class="eyebrow">${isT?"Aujourd'hui":relD(k)}</p><b style="font-size:18px;font-weight:800;letter-spacing:-.02em">${tdn}/${T.length} tâches · ${hdn}/${habs.length} habitudes</b></div><button class="limebtn" style="background:var(--lime)" data-act="newtask" data-date="${k}">${ic('plus')} Tâche</button></div>`;
   const un=T.filter(x=>!x.time).map(x=>taskRow(x,k)).join('');
   let ib='';if(isT){const qd=d.quran.done,U=S.quran.unit==='minutes'?'min':S.quran.unit;
     ib=rowH({id:'quran',ico:'book',tone:'bu',title:'Quran',sub:qd?`${d.quran.amt} ${U} lus`:`objectif ${S.quran.goal} ${U}`,done:qd,act:'quran',mact:'go',mdata:'data-v="track" data-sub="quran"'})
      +rowH({id:'am',ico:'sunrise',tone:'pe',title:'Adhkar du matin',sub:d.am?'terminés':'après le fajr',done:d.am,act:'adhtog',mact:'go',data:'data-w="am"',mdata:'data-v="track" data-sub="dhikr" data-w="am"'})
      +rowH({id:'pm',ico:'moon',tone:'la',title:'Adhkar du soir',sub:d.pm?'terminés':"après l'asr",done:d.pm,act:'adhtog',mact:'go',data:'data-w="pm"',mdata:'data-v="track" data-sub="dhikr" data-w="pm"'})}
   const hb=habs.map(h=>isT?habRow(h,d):rowH({id:'h'+h.id,ico:h.e,tone:TONE[h.cat]||'la',title:esc(h.name),sub:'',done:!!d.habits[h.id],act:'hk',data:`data-id="${h.id}" data-k="${k}"`,mact:'go',mdata:'data-v="track" data-sub="habits"'})).join('');
-  return `${sum}<div><div class="sec-h" style="margin-top:6px"><h3>Programme</h3><span class="tiny">${esc(S.loc.n)}</span></div>${vTimeline(k)}</div>
-  ${un?`<div><div class="sec-h" style="margin-top:6px"><h3>Sans horaire</h3></div><div class="list">${un}</div></div>`:''}
-  ${(ib||hb)?`<div><div class="sec-h" style="margin-top:6px"><h3>Habitudes & ibadah</h3></div><div class="list">${ib}${hb}</div></div>`:''}`;
+  return `${vGrid(k)}
+  ${un?`<div><div class="sec-h" style="margin-top:6px"><h3>Sans horaire</h3><span class="tiny muted">${T.filter(x=>!x.time&&!tDone(x,k)).length} à planifier</span></div><div class="list">${un}</div></div>`:''}`;
 }
 function vTasks(){
   const t=today(),F=UI.tf,ft=x=>(F.proj==='all'||x.proj===F.proj)&&(!F.prio||x.prio===F.prio);
@@ -23050,6 +23093,7 @@ function act(a,el,ev){
   case 'poff':{S.settings.off=S.settings.off||{};S.settings.off[D.p]=Math.max(-30,Math.min(30,(S.settings.off[D.p]||0)+ +D.n));save();render();break}
   case 'pprec':{S.settings.off={};if(+D.n)SAL.forEach(p=>S.settings.off[p]=+D.n);save();render();break}
   case 'fab':openSheet({type:'add'});break;
+  case 'gridadd':{const r=el.getBoundingClientRect(),m=Math.round(((ev.clientY-r.top)/GHP*60)/15)*15+(+D.h0)*60,mm=Math.max(0,Math.min(23*60+45,m));UI.arm=null;UI.nt=newT(D.k,minT(mm));openSheet({type:'task'});break}
   case 'newtask':UI.arm=null;UI.nt=newT(D.date,D.time);openSheet({type:'task'});break;
   case 'newevent':{const m=Math.min(23*60,Math.ceil(nowIn(S.loc.tz).h*60/30)*30);UI.arm=null;UI.nt=newT(agDate(),minT(m),60);openSheet({type:'task'});break}
   case 'newhab':closeSheet();UI.enter=true;UI.view='track';UI.sub='habits';render();window.scrollTo(0,0);break;
