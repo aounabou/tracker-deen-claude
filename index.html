@@ -1181,15 +1181,17 @@ function winEnd(k,p){const t=ptimes(k);return p==='fajr'?t.sunrise:p==='dhuhr'?t
 function canOntime(k,p){return k===today()&&prayerOpen(k,p)&&nowIn(S.loc.tz).h<winEnd(k,p)}
 function shrink(file,max=360,q=.55){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)})}
 function pruneProofs(){const lim=addDays(today(),-10);for(const k in S.days){if(k>=lim)continue;const d=S.days[k];if(d.proof)for(const p in d.proof)delete d.proof[p].img;if(d.tx)d.tx.forEach(x=>{delete x.img})}}
+function qtSecs(){const q=S.qt;if(!q)return 0;return Math.max(0,Math.min(q.min*60,Math.floor(((q.fin||Date.now())-q.start)/1000)))}
+const qtMax=()=>Math.floor(qtSecs()/paceSec());
 function qtCredit(){const q=S.qt;if(!q)return 0;return Math.max(0,Math.min(q.min,Math.floor(((q.fin||Date.now())-q.start)/60000)))}
 function toggleQuran(ev){const d=day(today());if(d.quran.done){commit(()=>{day(today(),true).quran={}},{ev,pop:'quran'});buzz()}else openSheet({type:'qt'})}
 function qtSheet(){
   const q=S.qt,mins=UI.qtmin||20;
-  if(!q)return `<h2 style="font-size:24px">Je lis le Coran</h2><p class="muted small" style="margin:6px 0 14px">Choisis une durée, lance le minuteur et lis. Ensuite tu indiques combien de pages tu as lues. Une page compte pour ${MINPP} min de lecture : en 20 min, tu peux déclarer jusqu'à ${Math.floor(20/MINPP)} pages.</p><div class="chips" style="margin-bottom:14px">${[10,15,20,30,45,60].map(m=>`<button class="chip ${mins===m?'on':''}" data-act="qtd" data-n="${m}">${m} min</button>`).join('')}</div><button class="btn block" data-act="qtstart">${ic('book')} Démarrer · ${mins} min</button><button class="btn soft block" style="margin-top:8px" data-act="rdopen">Lire dans l'app à la place</button>`;
+  if(!q)return `<h2 style="font-size:24px">Je lis le Coran</h2><p class="muted small" style="margin:6px 0 14px">Choisis une durée, lance le minuteur et lis. Ensuite tu indiques combien de pages tu as lues. Ton rythme : une page compte pour ${paceL()} de lecture (niveau ${PACES[paceKey()].n.toLowerCase()}). En 20 min, tu peux déclarer jusqu'à ${Math.floor(1200/paceSec())} pages. Tu peux changer ton rythme dans l'onglet Coran.</p><div class="chips" style="margin-bottom:14px">${[10,15,20,30,45,60].map(m=>`<button class="chip ${mins===m?'on':''}" data-act="qtd" data-n="${m}">${m} min</button>`).join('')}</div><button class="btn block" data-act="qtstart">${ic('book')} Démarrer · ${mins} min</button><button class="btn soft block" style="margin-top:8px" data-act="rdopen">Lire dans l'app à la place</button>`;
   if(!q.fin){const el=Math.floor((Date.now()-q.start)/1000),tot=q.min*60,rem=Math.max(0,tot-el);
     return `<h2 style="font-size:24px">Je lis…</h2><p class="muted small" style="margin:6px 0">Minuteur de ${q.min} min. Lis tranquillement, tu reviens ensuite déclarer ce que tu as lu.</p><div class="qtc num" id="qtc">${rem>0?mmss(rem):'Terminé'}</div><div class="bar0"><i id="qtb" style="width:${Math.min(100,el/tot*100)}%"></i></div><div class="stack" style="gap:8px;margin-top:16px"><button class="btn block" data-act="qtfin">J'ai fini de lire</button><button class="btn ghost block" data-act="qtcancel">Annuler le minuteur</button></div>`}
-  const cr=qtCredit(),mx=Math.floor(cr/MINPP),pg=Math.max(1,Math.min(mx,UI.qpg||mx));
-  if(mx<1)return `<h2 style="font-size:24px">Pas encore une page</h2><p class="muted small" style="margin:6px 0 14px">Tu as lu ${cr} min. Une page compte pour ${MINPP} min de lecture, il t'en faut donc au moins ${MINPP}. Continue à lire, ou annule.</p><div class="stack" style="gap:8px"><button class="btn block" data-act="qtresume">Continuer à lire</button><button class="btn ghost block" data-act="qtcancel">Annuler</button></div>`;
+  const cr=qtCredit(),mx=qtMax(),pg=Math.max(1,Math.min(mx,UI.qpg||mx));
+  if(mx<1)return `<h2 style="font-size:24px">Pas encore une page</h2><p class="muted small" style="margin:6px 0 14px">Tu as lu ${cr} min. Une page compte pour ${paceL()} de lecture à ton rythme. Continue à lire, ou annule.</p><div class="stack" style="gap:8px"><button class="btn block" data-act="qtresume">Continuer à lire</button><button class="btn ghost block" data-act="qtcancel">Annuler</button></div>`;
   return `<h2 style="font-size:24px">Qu'as-tu lu ?</h2><p class="muted small" style="margin:6px 0 14px">${cr} min de lecture : tu peux déclarer jusqu'à ${mx} page${mx>1?'s':''}.</p><div class="row-flex between card pad" style="margin-bottom:14px"><span>Pages lues</span><div class="stepper"><button data-act="qpg" data-n="-1" aria-label="Moins">−</button><b class="num">${pg}</b><button data-act="qpg" data-n="1" aria-label="Plus">+</button></div></div><button class="btn block" data-act="qtok">Valider · +${XP_Q} XP</button>`;
 }
 
@@ -1247,9 +1249,11 @@ function qdata(){if(!QD){const e=document.getElementById('qdata');QD=JSON.parse(
 function suraOf(i){const s=qdata().s;let lo=0,hi=113;while(lo<hi){const m=(lo+hi+1)>>1;if(s[m][4]<=i)lo=m;else hi=m-1}return lo}
 function juzOf(i){const j=qdata().j;let r=1;for(let n=0;n<30;n++)if(j[n]<=i)r=n+1;return r}
 function pageOfIdx(i){const p=qdata().p;let lo=0,hi=603;while(lo<hi){const m=(lo+hi+1)>>1;if(p[m]<=i)lo=m;else hi=m-1}return lo+1}
-const MINSEC=120,BSM='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+const PACES={deb:{n:'Débutant',s:120,d:'Je lis lentement ou je débute'},mid:{n:'Intermédiaire',s:60,d:'Je lis à un rythme régulier'},pro:{n:'Avancé',s:30,d:'Je lis couramment'}};
+const paceKey=()=>(S.settings&&PACES[S.settings.pace])?S.settings.pace:'deb',paceSec=()=>PACES[paceKey()].s,paceL=(x)=>{x=x||paceSec();return x>=60?(x/60)+' min':x+' s'};
+const BSM='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 const rd=()=>S.rd||(S.rd={page:1,fs:30});
-function goalPages(){const q=S.quran;return q.unit==='pages'?q.goal:q.unit==='minutes'?Math.max(1,Math.ceil(q.goal/(MINSEC/60))):1}
+function goalPages(){const q=S.quran;return q.unit==='pages'?q.goal:q.unit==='minutes'?Math.max(1,Math.ceil(q.goal*60/paceSec())):1}
 const MBASE='https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/';
 let _md=null;const mdata=()=>_md||(_md=JSON.parse(document.getElementById('mdata').textContent));
 const MFONT={};
@@ -1298,7 +1302,7 @@ function rdPillText(){
   if(q.done&&!q.rp)return 'Lecture du jour validée';
   if(rp[r.page])return `✓ Page comptée · ${Object.keys(rp).length} aujourd'hui`;
   if(UI.idle)return 'En pause · touche l\'écran';
-  const left=Math.max(0,MINSEC-(rs[r.page]||0));return `Page comptée dans ${mmss(left)}`}
+  const left=Math.max(0,paceSec()-(rs[r.page]||0));return `Page comptée dans ${mmss(left)}`}
 function paintPill(){const e=document.getElementById('rdpill');if(e)e.textContent=rdPillText()}
 function pageCounted(pg){
   const was=!!day(today()).quran.done;
@@ -1313,7 +1317,7 @@ function rdTick(){
   q.rs=q.rs||{};q.rp=q.rp||{};
   if(q.rp[pg]){paintPill();return}
   q.rs[pg]=(q.rs[pg]||0)+1;
-  if(q.rs[pg]>=MINSEC)pageCounted(pg);else{if(q.rs[pg]%5===0)save();paintPill()}}
+  if(q.rs[pg]>=paceSec())pageCounted(pg);else{if(q.rs[pg]%5===0)save();paintPill()}}
 function jumpSheet(){
   const D=qdata(),cur=suraOf(D.p[rd().page-1]);
   return `<h2 style="font-size:24px">Aller à…</h2>
@@ -1533,7 +1537,8 @@ function vQuran(){
   <div class="card pad khatm">${ring(tt.cur/KHATM,Math.round(tt.cur/KHATM*100)+'%')}<div class="grow"><p class="eyebrow">Progression du khatm</p><b style="font-family:var(--fd);font-size:24px" class="num">${Math.round(tt.cur)} / ${KHATM} pages</b><p class="muted small">${eta?`Au rythme actuel, khatm vers le <b>${fmtD(addDays(k,eta),{day:'numeric',month:'long'})}</b>.`:'Lis un peu chaque jour, le rythme se dessinera.'}${tt.khatms?` · ${tt.khatms} khatm${tt.khatms>1?'s':''} terminé${tt.khatms>1?'s':''}`:''}</p></div></div>
   <button class="readbtn ${done?'done':''}" data-act="rdopen">${done?`✓ Lu aujourd'hui · ${d.quran.amt} ${d.quran.u==='minutes'?'min':(d.quran.u||'pages')}`:'Je lis le Coran'}<small>Page ${rd().page} · ${esc(qdata().s[suraOf(qdata().p[rd().page-1])][1])}</small></button>
   <button class="btn soft block" data-act="quran">${done?'Annuler la lecture du jour':(S.qt?'Reprendre mon minuteur':'Je lis mon Coran papier (minuteur)')}</button>
-  <p class="muted small" style="text-align:center">Dans l'app, chaque page compte après ${MINSEC/60} min de lecture. Avec le minuteur, tes pages sont plafonnées à 1 page toutes les ${MINPP} min.</p>
+  <p class="muted small" style="text-align:center">Une page compte après ${paceL()} de lecture, selon ton rythme (dans l'app comme avec le minuteur).</p>
+  <div class="card pad stack" style="gap:10px"><div><p class="eyebrow">Mon rythme de lecture</p><p class="muted small">Choisis ce qui te ressemble. Tu peux le changer à tout moment.</p></div><div class="seg">${Object.keys(PACES).map(x=>`<button class="${paceKey()===x?'on':''}" data-act="qpace" data-p="${x}">${PACES[x].n}</button>`).join('')}</div><p class="muted small">${PACES[paceKey()].d} · ${paceL(PACES[paceKey()].s)} par page.</p></div>
   <div class="card pad stack" style="gap:12px"><div class="row-flex between"><div><p class="eyebrow">Mon objectif quotidien</p><p class="muted small">Un objectif doux vaut mieux qu'un objectif abandonné.</p></div></div>
    <div class="seg">${[['pages','Pages'],['minutes','Minutes'],['ayahs','Ayahs']].map(x=>`<button class="${q.unit===x[0]?'on':''}" data-act="qunit" data-u="${x[0]}">${x[1]}</button>`).join('')}</div>
    <div class="row-flex between"><span>Chaque jour</span><div class="stepper"><button data-act="qgoal" data-n="-1" aria-label="Moins">−</button><b class="num">${q.goal}</b><button data-act="qgoal" data-n="1" aria-label="Plus">+</button></div></div></div>
@@ -23030,6 +23035,8 @@ function act(a,el,ev){
   case 'date':{const nk=addDays(UI.date||k0,+D.n);if(nk>k0||nk<addDays(k0,-90))break;UI.date=nk===k0?null:nk;render();break}
   case 'quran':toggleQuran(ev);break;
   case 'qamt':commit(()=>{const d=day(k0,true);d.quran.amt=Math.max(1,(d.quran.amt||S.quran.goal)+ +D.n)});break;
+  case 'qpace':if(PACES[D.p])commit(()=>{S.settings.pace=D.p});break;
+  case 'obpace':if(PACES[D.p]){UI.ob.pace=D.p;document.querySelectorAll('.onb [data-act="obpace"]').forEach(b=>b.classList.toggle('on',b.dataset.p===D.p));const t=document.getElementById('obpd');if(t)t.textContent=PACES[D.p].d+' · '+paceL(PACES[D.p].s)+' par page.'}break;
   case 'qunit':commit(()=>{S.quran.unit=D.u;S.quran.goal=D.u==='pages'?2:10});break;
   case 'qgoal':commit(()=>{S.quran.goal=Math.max(1,S.quran.goal+ +D.n*(S.quran.unit==='pages'?1:5))});break;
   case 'adhtog':toggleAdh(D.w,ev);break;
@@ -23047,8 +23054,8 @@ function act(a,el,ev){
   case 'qtcancel':S.qt=null;UI.qpg=null;save();closeSheet();render();break;
   case 'qtfin':if(S.qt){S.qt.fin=Date.now();UI.qpg=null;save();renderSheet()}break;
   case 'qtresume':if(S.qt){delete S.qt.fin;save();renderSheet()}break;
-  case 'qpg':{const mx=Math.floor(qtCredit()/MINPP),cur=Math.max(1,Math.min(mx,UI.qpg||mx));UI.qpg=Math.max(1,Math.min(mx,cur+ +D.n));renderSheet();break}
-  case 'qtok':{if(!S.qt)break;const cr=qtCredit(),mx=Math.floor(cr/MINPP);if(mx<1)break;const pg=Math.max(1,Math.min(mx,UI.qpg||mx));closeSheet();commit(()=>{day(today(),true).quran={done:true,amt:pg,u:'pages',v:true,min:cr};S.qt=null},{ev,pop:'quran'});enqueue('quran',null,{pages:pg,minutes:cr});UI.qpg=null;buzz();break}
+  case 'qpg':{const mx=qtMax(),cur=Math.max(1,Math.min(mx,UI.qpg||mx));UI.qpg=Math.max(1,Math.min(mx,cur+ +D.n));renderSheet();break}
+  case 'qtok':{if(!S.qt)break;const cr=qtCredit(),mx=qtMax();if(mx<1)break;const pg=Math.max(1,Math.min(mx,UI.qpg||mx));closeSheet();commit(()=>{day(today(),true).quran={done:true,amt:pg,u:'pages',v:true,min:cr};S.qt=null},{ev,pop:'quran'});enqueue('quran',null,{pages:pg,minutes:cr});UI.qpg=null;buzz();break}
   case 'dxphoto':{const n=parseInt(UI.dxn,10);if(!(n>=1&&n<=100000)){toast('Indique le nombre affiché sur ton compteur.');break}PF={mode:'dhikr',n};$('#pf').click();break}
   case 'signup':case 'signin':{const m=(UI.am2||'').trim(),pw=UI.pw||'';if(!sb){toast('Le serveur est injoignable depuis cet écran.');break}if(!/^\S+@\S+\.\S+$/.test(m)){toast('Entre une adresse email valide.');break}if(pw.length<8){toast('Mot de passe : 8 caractères minimum.');break}
     (async()=>{try{if(a==='signup'){const r=await sb.auth.signUp({email:m,password:pw});if(r.error)throw r.error;toast(r.data&&r.data.session?'Compte créé ✓':'Compte créé. Confirme ton email, puis connecte-toi.')}else{const r=await sb.auth.signInWithPassword({email:m,password:pw});if(r.error)throw r.error;toast('Connecté ✓')}UI.pw=''}catch(e){toast(/fetch|network|load failed/i.test(e.message||'')?"Serveur bloqué dans cet aperçu. Ouvre l'app depuis son adresse GitHub Pages.":esc(e.message||'Connexion impossible'))}})();break}
@@ -23145,7 +23152,7 @@ function act(a,el,ev){
 
   case 'undo':{const t=$('#toast'),u=t._undo;t.classList.remove('on');if(u)u();break}
   case 'obpre':{const i=+D.i,a=UI.ob.pre,x=a.indexOf(i);if(x>=0)a.splice(x,1);else a.push(i);el.classList.toggle('on');break}
-  case 'obgo':case 'obdemo':{const c=CITIES[UI.ob.city]||CITIES[0];S.name=UI.ob.name.trim().slice(0,24);if(!S.loc.auto){S.loc={n:c.n,la:c.la,lo:c.lo,tz:c.tz,cc:CCP[c.n]};S.settings.method=c.m}S.onboarded=true;S.installDate=today();
+  case 'obgo':case 'obdemo':{const c=CITIES[UI.ob.city]||CITIES[0];S.name=UI.ob.name.trim().slice(0,24);if(!S.loc.auto){S.loc={n:c.n,la:c.la,lo:c.lo,tz:c.tz,cc:CCP[c.n]};S.settings.method=c.m}S.settings.pace=(UI.ob&&PACES[UI.ob.pace])?UI.ob.pace:'deb';S.onboarded=true;S.installDate=today();
     if(a==='obdemo'){seedDemo();checkAch();UI.view='home'}else UI.ob.pre.forEach(i=>{S.habits.push(mkHabit(PRESETS[i]))});save();$('#onb').innerHTML='';render();window.scrollTo(0,0);break}
   }
 }
@@ -23158,12 +23165,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qadd'
 
 /* ---------- Accueil / initialisation ---------- */
 function showOnb(){
-  UI.ob={name:'',city:Math.max(0,CITIES.findIndex(c=>c.n===S.loc.n)),pre:[]};
+  UI.ob={name:'',city:Math.max(0,CITIES.findIndex(c=>c.n===S.loc.n)),pre:[],pace:'deb'};
   $('#onb').innerHTML=`<div class="onb"><div class="bgsvg">${gardenSVG({uid:'ob',par:'xMidYMax slice',phase:'dawn',still:false})}</div><div class="in"><p class="bsm">بِسْمِ اللَّهِ</p><h1>Deen</h1>
   <p class="serif">Cultive ta constance, un geste après l'autre. Chaque bonne action te fait gagner de l'XP et monter en niveau.</p>
   <div><label class="f" for="obname">Ton prénom (facultatif)</label><input type="text" id="obname" data-bind="obname" maxlength="24" placeholder="Ton prénom" autocomplete="given-name"></div>
   <div><label class="f" for="obcity">Ta ville · horaires de prière</label><button class="btn ghost sm" data-act="obgeo" style="margin-bottom:10px">Utiliser ma position</button><p class="tiny" id="obgeo" style="margin:-4px 0 8px;opacity:.8"></p><select id="obcity" data-bind="obcity">${CITIES.map((c,i)=>`<option value="${i}" ${i===UI.ob.city?'selected':''}>${c.n}</option>`).join('')}</select></div>
   <div><label class="f">Et dans ta vie de tous les jours ? (facultatif)</label><div class="chips">${OBPRE.map(i=>`<button class="chip" data-act="obpre" data-i="${i}">${PRESETS[i].e} ${PRESETS[i].n}</button>`).join('')}</div></div>
+  <div><label class="f">Ton rythme de lecture du Coran</label><div class="chips">${Object.keys(PACES).map(x=>`<button class="chip ${x==='deb'?'on':''}" data-act="obpace" data-p="${x}">${PACES[x].n}</button>`).join('')}</div><p class="tiny" id="obpd" style="margin:8px 0 0;opacity:.8">${PACES.deb.d} · ${paceL(PACES.deb.s)} par page.</p><p class="tiny" style="margin:4px 0 0;opacity:.7">Une page de lecture compte après ce temps. Plus tu lis vite, plus le temps demandé est court.</p></div>
   <button class="btn gold big" data-act="obgo">Commencer</button>
   <button class="btn ghost" data-act="obdemo">Voir une démo avec des données</button>
   <p class="eyebrow" style="text-align:center;color:rgba(255,248,230,.5)">Tes données restent sur ton appareil</p></div></div>`;
