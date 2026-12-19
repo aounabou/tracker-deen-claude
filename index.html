@@ -381,6 +381,7 @@ b{font-weight:700}
 .tli::before{content:"";position:absolute;left:calc(44px + 10px + 24px);top:calc(50% + 24px);height:calc(100% - 28px);width:2px;border-radius:2px;background:var(--line)}
 .tli:last-child::before{display:none}
 .tli.done::before{background:var(--pfg);opacity:.5}
+.tls{background:none;border:0;padding:0;font-family:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px;text-decoration-color:var(--ink3)}
 .tlt{font-size:12.5px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;text-align:left}
 .tli.next .tlt{color:var(--ink)}
 .tlp{position:relative;z-index:1;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--pbg);color:var(--pfg);transition:all .35s}
@@ -1468,8 +1469,13 @@ function hcard(it,k,nowM){
   else{const w=it.kind;tone=w==='am'?'pe':'la';ico=ic(w==='am'?'sunrise':'moon');title=w==='am'?'Adhkar du matin':'Adhkar du soir';sub=d[w]?'Terminés':'À compter';act='adhtog';data=`data-w="${w}"`;mact='go';mdata=`data-v="track" data-sub="dhikr" data-w="${w}"`;pop=w;xp=XP_A}
   const ph=50;
   const live=nowM!=null&&nowM>=it.start&&nowM<it.start+it.dur&&!it.done;
-  return `<div class="agi ${cls} ${it.done?'done':''} ${live?'live':''} ${it.sug?'sug':''} ${lock?'lock':''} ${POP===pop?'pop':''}" style="--pbg:var(--${tone}-bg);--pfg:var(--${tone}-fg);--ph:${ph}px"><span class="tlt">${minT(it.start)}</span><span class="tlp">${ico}</span><button class="tlm" data-act="${mact}" ${mdata}><b><span class="tt">${title}</span></b><small class="sbr"><span>${sub}</span><i class="xpb">+${xp} XP</i></small></button><button class="tlc" data-act="${act}" ${data} aria-label="Cocher : ${esc(title.replace(/<[^>]+>/g,''))}">${ic('check')}</button></div>`;
+  return `<div class="agi ${cls} ${it.done?'done':''} ${live?'live':''} ${it.sug?'sug':''} ${lock?'lock':''} ${POP===pop?'pop':''}" style="--pbg:var(--${tone}-bg);--pfg:var(--${tone}-fg);--ph:${ph}px">${it.sug&&!lock?`<button class="tlt tls" data-act="sugt" data-w="${it.kind}" aria-label="Changer l'horaire">${minT(it.start)}</button>`:`<span class="tlt">${minT(it.start)}</span>`}<span class="tlp">${ico}</span><button class="tlm" data-act="${mact}" ${mdata}><b><span class="tt">${title}</span></b><small class="sbr"><span>${sub}</span><i class="xpb">+${xp} XP</i></small></button><button class="tlc" data-act="${act}" ${data} aria-label="Cocher : ${esc(title.replace(/<[^>]+>/g,''))}">${ic('check')}</button></div>`;
 }
+const SUGN={am:'Adhkar du matin',quran:'Lecture du Coran',pm:'Adhkar du soir'};
+function sugAuto(w,t){return Math.round((w==='am'?t.fajr+.33:w==='quran'?t.fajr+.75:t.asr+.33)*60)}
+function sugStart(w,t){const v=S.settings.sug&&S.settings.sug[w];return v?tmin(v):sugAuto(w,t)}
+function sugSheet(){const w=SHEET.w,cur=minT(sugStart(w,ptimes(today()))),custom=!!(S.settings.sug&&S.settings.sug[w]);
+  return `<h2 style="font-size:24px">${SUGN[w]}</h2><p class="muted small" style="margin:6px 0 14px">${custom?'Tu as choisi cet horaire.':w==='pm'?"Placé automatiquement un peu après l'Asr.":w==='am'?'Placé automatiquement un peu après le Fajr.':'Placé automatiquement après les adhkar du matin.'} Choisis l'heure qui te convient.</p><div class="row-flex" style="gap:10px;margin-bottom:14px"><input type="time" id="sugt" data-bind="sugtime" value="${cur}" aria-label="Heure"></div><div class="stack" style="gap:8px"><button class="btn block" data-act="sugdone">Terminé</button>${custom?`<button class="btn soft block" data-act="sugauto">Revenir à l'horaire automatique</button>`:''}</div>`}
 function hourPlan(k){
   const isT=k===today(),n=nowIn(S.loc.tz),nowM=Math.round(n.h*60),t=ptimes(k),d=day(k),items=[];
   SAL.forEach(p=>items.push({kind:'prayer',p,start:Math.round(t[p]*60),dur:20,done:isDone(d.salah[p])}));
@@ -1477,9 +1483,9 @@ function hourPlan(k){
   tk.filter(x=>x.time).forEach(x=>items.push({kind:'task',t:x,start:tmin(x.time),dur:x.dur||30,done:tDone(x,k)}));
   const hb=S.habits.filter(h=>habActive(h,k));
   hb.filter(h=>h.time).forEach(h=>items.push({kind:'hab',h,start:tmin(h.time),dur:30,done:!!d.habits[h.id]}));
-  items.push({kind:'am',sug:1,start:Math.round((t.fajr+.33)*60),dur:15,done:!!d.am});
-  items.push({kind:'quran',sug:1,start:Math.round((t.fajr+.75)*60),dur:20,done:!!d.quran.done});
-  items.push({kind:'pm',sug:1,start:Math.round((t.asr+.33)*60),dur:15,done:!!d.pm});
+  items.push({kind:'am',sug:1,start:sugStart('am',t),dur:15,done:!!d.am});
+  items.push({kind:'quran',sug:1,start:sugStart('quran',t),dur:20,done:!!d.quran.done});
+  items.push({kind:'pm',sug:1,start:sugStart('pm',t),dur:15,done:!!d.pm});
   items.sort((a,b)=>a.start-b.start);
   const nowRow=`<div class="agn"><span class="tlt">${minT(nowM)}</span><span class="nowdot"></span><span class="nowl">Maintenant</span></div>`;
   let h='',nd=!isT,prevEnd=null;
@@ -22959,6 +22965,7 @@ function renderSheet(){
   else if(SHEET.type==='qt')h=qtSheet();
   else if(SHEET.type==='qjump')h=jumpSheet();
   else if(SHEET.type==='task')h=taskSheet();
+  else if(SHEET.type==='sugt')h=sugSheet();
   else if(SHEET.type==='add')h=addSheet();
   else if(SHEET.type==='city')h=citySheet();
   else if(SHEET.type==='share'){h=`<h2 style="font-size:24px">Partager ma progression</h2><p class="muted small" style="margin:4px 0 12px">Une carte au format story (9:16).</p>
@@ -23035,6 +23042,9 @@ function act(a,el,ev){
   case 'date':{const nk=addDays(UI.date||k0,+D.n);if(nk>k0||nk<addDays(k0,-90))break;UI.date=nk===k0?null:nk;render();break}
   case 'quran':toggleQuran(ev);break;
   case 'qamt':commit(()=>{const d=day(k0,true);d.quran.amt=Math.max(1,(d.quran.amt||S.quran.goal)+ +D.n)});break;
+  case 'sugt':openSheet({type:'sugt',w:D.w});break;
+  case 'sugdone':closeSheet();break;
+  case 'sugauto':{const w=SHEET&&SHEET.w;if(w)commit(()=>{if(S.settings.sug)delete S.settings.sug[w]});closeSheet();break}
   case 'qpace':if(PACES[D.p])commit(()=>{S.settings.pace=D.p});break;
   case 'obpace':if(PACES[D.p]){UI.ob.pace=D.p;document.querySelectorAll('.onb [data-act="obpace"]').forEach(b=>b.classList.toggle('on',b.dataset.p===D.p));const t=document.getElementById('obpd');if(t)t.textContent=PACES[D.p].d+' · '+paceL(PACES[D.p].s)+' par page.'}break;
   case 'qunit':commit(()=>{S.quran.unit=D.u;S.quran.goal=D.u==='pages'?2:10});break;
@@ -23158,7 +23168,7 @@ function act(a,el,ev){
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;act(t.dataset.act,t,e)});
 document.addEventListener('input',e=>{const t=e.target,b=t.dataset&&t.dataset.bind;if(!b)return;
-  if(b==='name'){S.name=t.value;save()}else if(b==='email'){S.settings.email=t.value;save()}else if(b==='hname')UI.newHabit.name=t.value;else if(b==='htime')UI.newHabit.time=t.value;else if(b==='rdpg')UI.rdpg=t.value.replace(/\D/g,'');else if(b==='dxn')UI.dxn=t.value.replace(/\D/g,'');else if(b==='acctmail')UI.am2=t.value;else if(b==='acctpw')UI.pw=t.value;else if(b==='htimeset'){const h=S.habits.find(x=>x.id===t.dataset.id);if(h){h.time=t.value;save()}}else if(b==='htarget')UI.newHabit.target=t.value;else if(b==='hunit')UI.newHabit.unit=t.value;else if(b==='obname')UI.ob.name=t.value;else if(b==='cq')citySearch(t.value);else if(b==='mn')UI.man.n=t.value;else if(b==='mla')UI.man.la=t.value;else if(b==='mlo')UI.man.lo=t.value;else if(b==='ttitle')UI.nt.title=t.value;else if(b==='qadd')UI.qa=t.value;else if(b==='tdate'){UI.nt.date=t.value||null}else if(b==='ttime'){UI.nt.time=t.value;if(t.value&&!UI.nt.dur)UI.nt.dur=30}});
+  if(b==='name'){S.name=t.value;save()}else if(b==='email'){S.settings.email=t.value;save()}else if(b==='hname')UI.newHabit.name=t.value;else if(b==='htime')UI.newHabit.time=t.value;else if(b==='rdpg')UI.rdpg=t.value.replace(/\D/g,'');else if(b==='dxn')UI.dxn=t.value.replace(/\D/g,'');else if(b==='acctmail')UI.am2=t.value;else if(b==='acctpw')UI.pw=t.value;else if(b==='sugtime'){const w=SHEET&&SHEET.w;if(w&&/^\d\d:\d\d$/.test(t.value)){S.settings.sug=S.settings.sug||{};S.settings.sug[w]=t.value;save();render();renderSheet()}}else if(b==='htimeset'){const h=S.habits.find(x=>x.id===t.dataset.id);if(h){h.time=t.value;save()}}else if(b==='htarget')UI.newHabit.target=t.value;else if(b==='hunit')UI.newHabit.unit=t.value;else if(b==='obname')UI.ob.name=t.value;else if(b==='cq')citySearch(t.value);else if(b==='mn')UI.man.n=t.value;else if(b==='mla')UI.man.la=t.value;else if(b==='mlo')UI.man.lo=t.value;else if(b==='ttitle')UI.nt.title=t.value;else if(b==='qadd')UI.qa=t.value;else if(b==='tdate'){UI.nt.date=t.value||null}else if(b==='ttime'){UI.nt.time=t.value;if(t.value&&!UI.nt.dur)UI.nt.dur=30}});
 document.addEventListener('change',e=>{const t=e.target,b=t.dataset&&t.dataset.bind;if(!b)return;
   if(b==='method'){S.settings.method=t.value;save();render()}else if(b==='asr'){S.settings.asr=t.value;save();render()}else if(b==='obcity')UI.ob.city=+t.value;else if(b==='tdate'||b==='ttime')renderSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qadd'){act('qadd',e.target,e);return}if(e.key==='Enter'&&e.target.id==='ttitle'){act('tsave',e.target,e);return}if(e.key==='Escape'){if(SHEET)closeSheet();else if($('#cine').classList.contains('on'))act('cineclose',document.body,e)}});
