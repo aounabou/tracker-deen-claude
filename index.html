@@ -405,6 +405,23 @@ b{font-weight:700}
 
 /* Semaine */
 .wk{padding:16px 16px 14px}
+.wkr{padding:14px 10px 12px}
+.wk-row{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.wd .wl{font-size:11px;font-weight:600;color:var(--ink3);text-transform:capitalize}
+.wd .wr{width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface2) 0);display:grid;place-items:center;position:relative}
+.wd .wr::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--surface)}
+.wd .wr b{position:relative;font-size:13px;font-weight:700;color:var(--ink2);display:grid;place-items:center}
+.wd .wr b svg{width:15px;height:15px}
+.wd .wp{font-style:normal;font-size:10px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
+.wd.full .wr{background:var(--accent)}
+.wd.full .wr::before{display:none}
+.wd.full .wr b{color:var(--accentInk)}
+.wd.today .wl{color:var(--ink);font-weight:800}
+.wd.today .wr b{color:var(--ink);font-weight:800}
+.wd.today.full .wr b{color:var(--accentInk)}
+.wd.today .wp{color:var(--ink2)}
+
 .wk-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}
 .wk-c{display:flex;flex-direction:column;align-items:center;gap:7px}
 .wk-t{width:100%;max-width:34px;height:92px;border-radius:14px;background:var(--surface2);display:flex;align-items:flex-end;overflow:hidden}
@@ -1492,12 +1509,12 @@ function vHome(){
    <button class="tile t-la" data-act="go" data-v="xp"><b class="num">+${nf(xd)}</b><span class="l">XP du jour</span></button>
    <button class="tile t-mi" data-act="go" data-v="stats"><b class="num">${Math.round(u.done/u.total*100)}<small>%</small></b><span class="l">Journée</span></button></div>`;
   const plan=hourPlan(k);
-  let wkN=0;const wk=[6,5,4,3,2,1,0].map(i=>{const kk=addDays(k,-i),s=kk<S.installDate?0:score(kk);if(s>=.5)wkN++;return `<div class="wk-c ${i===0?'today':''}"><div class="wk-t"><i style="height:${s>0?Math.max(8,s*100):0}%"></i></div><span>${fmtD(kk,{weekday:'narrow'}).toUpperCase()}</span></div>`}).join('');
+  let wkN=0;const wk=[6,5,4,3,2,1,0].map(i=>{const kk=addDays(k,-i),s=kk<S.installDate?0:score(kk);if(s>=.5)wkN++;const pc=Math.round(s*100);return `<div class="wd ${i===0?'today':''} ${pc>=100?'full':''}"><span class="wl">${fmtD(kk,{weekday:'short'}).replace('.','').slice(0,3)}</span><div class="wr" style="--p:${pc}"><b>${pc>=100?ic('check'):fmtD(kk,{day:'numeric'})}</b></div><i class="wp">${pc>0?pc+'%':'·'}</i></div>`}).join('');
   return `${greet}${hero}${prayers}${bento}
   <div class="sec-h"><h3>Ma journée, heure par heure</h3><button class="tiny" data-act="go" data-v="plan">Agenda</button></div>${plan.html}
   ${plan.un?`<div class="sec-h"><h3>Dans la journée</h3><span class="tiny muted">${plan.unOpen} à faire</span></div><div class="list">${plan.un}</div>`:''}
   <button class="btn soft block" style="margin-top:14px" data-act="newtask" data-date="${k}">${ic('plus')} Ajouter à ma journée</button>
-  <div class="sec-h"><h3>Cette semaine</h3><span class="tiny">${wkN}/7 jours</span></div><div class="card wk"><div class="wk-bars">${wk}</div></div>
+  <div class="sec-h"><h3>Cette semaine</h3><span class="tiny">${wkN}/7 jours</span></div><div class="card wkr"><div class="wk-row">${wk}</div></div>
   <button class="btn soft block" style="margin-top:18px" data-act="go" data-v="chal">${ic('flag')} Défis 30 jours</button>`;
 }
 function vSalah(){
