@@ -23024,7 +23024,7 @@ function act(a,el,ev){
   case 'xpt':UI.xpt=D.t;render();window.scrollTo(0,0);break;
   case 'sub':UI.sub=D.sub;UI.arm=null;render();break;
   case 'checkall':checkAll(ev);break;
-  case 'salq':{const cur=day(k0).salah[D.p];if(!cur&&!prayerOpen(k0,D.p)){toast(`${SALN[D.p]} n'est pas encore entrée. Reviens à ${fmtT(ptimes(k0)[D.p])}.`);break}setSalah(k0,D.p,cur||'ontime',ev);break}
+  case 'salq':{const cur=day(k0).salah[D.p];if(!cur&&!prayerOpen(k0,D.p)){toast(`${SALN[D.p]} n'est pas encore entrée. Reviens à ${fmtT(ptimes(k0)[D.p])}.`);break}setSalah(k0,D.p,cur||(canOntime(k0,D.p)?'ontime':'late'),ev);break}
   case 'shp':if(!day(k0).salah[D.p]&&!prayerOpen(k0,D.p)){toast(`${SALN[D.p]} n'est pas encore entrée. Reviens à ${fmtT(ptimes(k0)[D.p])}.`);break}openSheet({type:'prayer',p:D.p,k:k0});break;
   case 'setS':setSalah(D.k,D.p,D.s,ev);if(D.close)closeSheet();break;
   case 'date':{const nk=addDays(UI.date||k0,+D.n);if(nk>k0||nk<addDays(k0,-90))break;UI.date=nk===k0?null:nk;render();break}
@@ -23129,7 +23129,7 @@ function act(a,el,ev){
   case 'tdel':if(UI.arm==='tdel'){const id=UI.nt.id;commit(()=>{S.tasks=S.tasks.filter(x=>x.id!==id)});UI.arm=null;closeSheet();toast('Tâche supprimée.')}else{UI.arm='tdel';renderSheet()}break;
   case 'ttog':toggleTask(D.id,D.k,ev);break;
   case 'hk':toggleHabitK(D.id,D.k,ev);break;
-  case 'salk':{const cur=day(D.k).salah[D.p];if(D.k>k0){toast("Cette prière n'est pas encore arrivée.");break}if(!cur&&!prayerOpen(D.k,D.p)){toast(`${SALN[D.p]} n'est pas encore entrée. Reviens à ${fmtT(ptimes(D.k)[D.p])}.`);break}setSalah(D.k,D.p,cur||'ontime',ev);break}
+  case 'salk':{const cur=day(D.k).salah[D.p];if(D.k>k0){toast("Cette prière n'est pas encore arrivée.");break}if(!cur&&!prayerOpen(D.k,D.p)){toast(`${SALN[D.p]} n'est pas encore entrée. Reviens à ${fmtT(ptimes(D.k)[D.p])}.`);break}setSalah(D.k,D.p,cur||(canOntime(D.k,D.p)?'ontime':(D.k===k0?'late':'qaza')),ev);break}
   case 'shk':if(D.k>k0){toast("Cette prière n'est pas encore arrivée.");break}if(!day(D.k).salah[D.p]&&!prayerOpen(D.k,D.p)){toast(`${SALN[D.p]} n'est pas encore entrée. Reviens à ${fmtT(ptimes(D.k)[D.p])}.`);break}openSheet({type:'prayer',p:D.p,k:D.k});break;
   case 'agsub':UI.ag=D.s;render();window.scrollTo(0,0);break;
   case 'agday':UI.ad=D.k===k0?null:D.k;render();break;
