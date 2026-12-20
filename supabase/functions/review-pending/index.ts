@@ -1,5 +1,4 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import jpeg from "npm:jpeg-js@0.4.4";
 
 // Relecture 100 % automatique des actions en attente (appelée chaque minute par pg_cron).
 // Aucune file humaine : chaque action est approuvée ou refusée, avec une raison courte.
@@ -34,27 +33,6 @@ async function sha256(buf: ArrayBuffer) {
   const h = await crypto.subtle.digest("SHA-256", buf);
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
-// Empreinte visuelle (dHash 64 bits) : identique pour une même image recompressée, réduite ou légèrement recadrée.
-function dhash(buf: ArrayBuffer): string {
-  const { data, width: W, height: H } = jpeg.decode(new Uint8Array(buf), { useTArray: true, maxResolutionInMP: 20 });
-  const cols = 9, rows = 8, g = new Float64Array(cols * rows);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const x0 = Math.floor(c * W / cols), x1 = Math.max(x0 + 1, Math.floor((c + 1) * W / cols));
-    const y0 = Math.floor(r * H / rows), y1 = Math.max(y0 + 1, Math.floor((r + 1) * H / rows));
-    let s = 0, n = 0;
-    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; s += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]; n++; }
-    g[r * cols + c] = s / n;
-  }
-  let bits = ""; for (let r = 0; r < rows; r++) for (let c = 0; c < cols - 1; c++) bits += g[r * cols + c] > g[r * cols + c + 1] ? "1" : "0";
-  let hex = ""; for (let i = 0; i < bits.length; i += 4) hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
-  return hex;
-}
-function ham(a: string, b: string): number {
-  let d = 0; for (let i = 0; i < a.length; i++) { let x = parseInt(a[i], 16) ^ parseInt(b[i], 16); while (x) { d += x & 1; x >>= 1; } }
-  return d;
-}
-const NEAR_SAME_USER = 6, NEAR_OTHER_USER = 4; // distance max (sur 64) pour juger deux photos « identiques »
-
 async function askClaude(key: string, data: string, prompt: string) {
   let lastErr = "";
   for (const model of MODELS) {
@@ -114,21 +92,8 @@ Deno.serve(async (req) => {
       const { data: dup } = await db.from("actions").select("id").neq("id", a.id).filter("ai_verdict->>hash", "eq", hash).limit(1);
       if (dup && dup.length) { await reject(a.id, "rule", { hash, rule: "photo déjà utilisée" }, "Cette photo a déjà été utilisée. Prends-en une nouvelle."); out.rejected++; continue; }
       const prayer = a.kind === "prayer";
-      let ph = "";
-      if (prayer) {
-        try { ph = dhash(buf); } catch (_e) { ph = ""; }
-        if (ph) {
-          const { data: olds } = await db.from("actions").select("user_id, ai_verdict").neq("id", a.id)
-            .not("ai_verdict->>phash", "is", null).order("id", { ascending: false }).limit(5000);
-          const hit = (olds ?? []).find((o: { user_id: string; ai_verdict: { phash?: string } }) => {
-            const q = o.ai_verdict?.phash; if (!q || q.length !== ph.length) return false;
-            return ham(ph, q) <= (o.user_id === a.user_id ? NEAR_SAME_USER : NEAR_OTHER_USER);
-          });
-          if (hit) { await reject(a.id, "rule", { hash, phash: ph, rule: "photo trop proche d'une précédente" }, "Cette photo ressemble trop à une précédente. Prends-en une nouvelle, en changeant un peu le cadrage."); out.rejected++; continue; }
-        }
-      }
       const v = await askClaude(key, b64(buf), prayer ? PRAYER_PROMPT : dhikrPrompt(Number(meta.count ?? 0)));
-      const verdict = { hash, ...(ph ? { phash: ph } : {}), ...v };
+      const verdict = { hash, ...v };
       const minConf = prayer ? 0.6 : 0.7;
       if (v.ok === true && Number(v.confidence) >= minConf) { await approve(a.id, "ai", verdict); out.approved++; }
       else {
