@@ -664,6 +664,18 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text
 .widget .g{position:absolute;right:-8px;bottom:-4px;left:-8px;height:74px;opacity:.95}
 .widget .g svg{width:100%;height:100%;display:block}
 .widget>*:not(.g){position:relative;z-index:2}
+.wgs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px}
+.wgs .widget{flex:none;scroll-snap-align:start}
+.widget.wide{width:344px;max-width:calc(100vw - 72px)}
+.widget .wl1{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;opacity:.7;margin:0}
+.widget .wbig{font-family:var(--fd);font-size:34px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.widget .wsub{font-size:13px;opacity:.8;margin:2px 0 0}
+.widget .wring{width:104px;height:104px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:conic-gradient(#D0F24C calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
+.widget .wring b{width:82px;height:82px;border-radius:50%;background:#0A2519;display:grid;place-items:center;font-family:var(--fd);font-size:26px;font-variant-numeric:tabular-nums}
+.widget .wtk{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:4px 0;border-top:1px solid rgba(255,255,255,.1)}
+.widget .wtk time{font-weight:700;color:#D0F24C;font-variant-numeric:tabular-nums;min-width:44px}
+.widget .wtk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.widget .wtk em{font-style:normal;opacity:.65;font-size:12px}
 .dayt{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .dayt button{min-height:42px;border-radius:14px;background:var(--surface2);font-size:12.5px;font-weight:700;color:var(--ink2)}
 .dayt button.on{background:var(--accent);color:var(--accentInk)}
@@ -1710,8 +1722,8 @@ function vSettings(){
    <div>${Object.keys(METHODS).map(m=>{const tt=ptimes(today(),m),cur=c.method===m;return `<div class="sk" style="padding:10px 4px"><div class="grow"><b style="font-size:14.5px">${esc(METHODS[m].n.split(' (')[0])}</b><p class="tiny muted">${METHODS[m].n.includes('(')?METHODS[m].n.slice(METHODS[m].n.indexOf('(')):''}</p></div><span class="num small muted">Fajr <b style="color:var(--ink)">${fmtT(tt.fajr)}</b><br>Isha <b style="color:var(--ink)">${fmtT(tt.isha)}</b></span><button class="btn sm ${cur?'':'soft'}" data-act="setmeth" data-m="${m}" ${cur?'aria-pressed="true"':''}>${cur?'Choisie':'Choisir'}</button></div>`}).join('')}</div>
    <div><label class="f">Ajustement manuel (minutes)</label><div class="stack" style="gap:6px">${SAL.map(p=>{const v=(c.off||{})[p]||0;return `<div class="row-flex between"><span><b>${SALN[p]}</b> <span class="muted small num">${fmtT(ptimes(today())[p])}</span></span><div class="stepper sm"><button data-act="poff" data-p="${p}" data-n="-1" aria-label="Moins une minute">−</button><b class="num" style="min-width:44px;font-size:17px">${v>0?'+':''}${v}</b><button data-act="poff" data-p="${p}" data-n="1" aria-label="Plus une minute">+</button></div></div>`}).join('')}</div>
    <div class="chips" style="margin-top:10px"><button class="chip" data-act="pprec" data-n="2">Prudence +2 min</button><button class="chip" data-act="pprec" data-n="5">Prudence +5 min</button><button class="chip" data-act="pprec" data-n="0">Remettre à 0</button></div></div></div>
-  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Aperçu du widget</b><p class="muted small">Prochaine prière, série et niveau. Sur mobile, ajoute l'app à ton écran d'accueil pour l'avoir sous la main.</p>
-   <div class="widget"><div><p class="tiny" style="opacity:.7;letter-spacing:.1em;text-transform:uppercase;font-weight:700">${SALN[nx.p]}</p><b style="font-family:var(--fd);font-size:30px" class="num">${fmtT(nx.t)}</b></div><div class="row-flex" style="gap:6px"><span style="color:#E3C26E">${ic('flame').replace('class="i "','class="i" style="fill:#E3C26E;stroke:none;width:18px;height:18px"')}</span><b class="num">${streakFor('all')} j</b></div><div class="wlv"><b class="num">${lvInfo(xpTot()).lv}</b><small>NIVEAU</small></div></div></div>
+  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Aperçu du widget</b><p class="muted small">Aperçu de tes widgets : prochaine prière, prochaines tâches, anneau de la journée. Fais défiler pour les voir. Les vrais widgets d'écran d'accueil arriveront avec l'app iPhone.</p>
+   ${wdgGallery(nx)}</div>
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Compte</b><p class="muted small">Tes données restent sur cet appareil. Pour la boutique et les points, connecte-toi depuis l'onglet Niveau.</p><input type="email" id="semail" data-bind="email" placeholder="email@exemple.com" value="${esc(c.email)}" autocomplete="email"></div>
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Données</b>${IS_NATIVE?'':'<button class="btn soft" data-act="demo">Charger des données de démonstration</button>'}<button class="btn ghost" data-act="reset" style="${UI.arm==='reset'?'background:var(--st-missed);color:#fff;border-color:transparent':''}">${UI.arm==='reset'?'Confirmer : tout effacer':'Tout effacer'}</button></div>
   ${premCard()}
@@ -23263,6 +23275,22 @@ function showOnb(){
   $('#onb').innerHTML=obHTML();
 }
 function obGo(n){UI.ob.step=Math.max(0,Math.min(OBN-1,n));$('#onb').innerHTML=obHTML();const e=document.querySelector('#onb .onb');if(e)e.scrollTop=0}
+
+function wdgGallery(nx){
+  const n=nowIn(S.loc.tz),k=n.key,tm=t=>{const m=/^(\d+):(\d+)/.exec(t||'');return m?+m[1]+ +m[2]/60:null};
+  const isD=t=>t.rec?!!(t.dd&&t.dd[k]):!!t.done;
+  const tk=tasksOn(k).filter(t=>!isD(t)).map(t=>({t,h:tm(t.time)})).sort((a,b)=>(a.h==null)-(b.h==null)||(a.h||0)-(b.h||0));
+  const up=tk.filter(x=>x.h!=null&&x.h>=n.h-0.0001),first=up[0]||tk[0],pct=Math.round(score(k)*100);
+  const lft=h=>{const d=h-n.h;if(d<0)return 'en cours';return 'dans '+fmtIn(d)};
+  const one=first?`<div><p class="wl1">Prochaine tâche</p><b class="wbig" style="font-size:${first.h!=null?23:22}px;margin-top:6px;display:block">${first.h!=null?esc(lft(first.h)):'À faire'}</b></div><div><p style="font-weight:700;margin:0;font-size:15px;line-height:1.25">${esc(first.t.title)}</p><p class="wsub">${first.h!=null?fmtT(first.h):'Sans horaire'}</p></div>`:`<div><p class="wl1">Prochaine tâche</p></div><div><b class="wbig" style="font-size:24px">Tout est fait 🌿</b><p class="wsub">Rien d'autre aujourd'hui</p></div>`;
+  const many=tk.slice(0,3).map(x=>`<div class="wtk"><time>${x.h!=null?fmtT(x.h):'·'}</time><span>${esc(x.t.title)}</span>${x.h!=null?`<em>${esc(lft(x.h))}</em>`:''}</div>`).join('')||`<div class="wtk"><span>Rien à faire pour le moment 🌿</span></div>`;
+  return `<div class="wgs">
+   <div class="widget"><div><p class="wl1">${SALN[nx.p]}</p><b class="wbig" style="margin-top:8px;display:block">${fmtT(nx.t)}</b></div><div><p class="wsub">dans ${fmtIn(nx.in)}</p></div></div>
+   <div class="widget">${one}</div>
+   <div class="widget wide"><p class="wl1">À venir aujourd'hui</p><div>${many}</div></div>
+   <div class="widget"><p class="wl1" style="text-align:center">Ma journée</p><div class="wring" style="--p:${pct}"><b>${pct}%</b></div></div>
+  </div>`;
+}
 function tick(){
   const el=$('#nxc');
   if(el){const nx=nextPrayer();el.textContent='dans '+fmtIn(nx.in)}
