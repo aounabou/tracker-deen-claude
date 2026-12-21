@@ -664,6 +664,39 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text
 .widget .g{position:absolute;right:-8px;bottom:-4px;left:-8px;height:74px;opacity:.95}
 .widget .g svg{width:100%;height:100%;display:block}
 .widget>*:not(.g){position:relative;z-index:2}
+.onb.wl{background:#050F0B}
+.onb.wl .glow{position:absolute;inset:-20% -30% auto;height:75%;background:radial-gradient(closest-side,rgba(208,242,76,.20),rgba(208,242,76,0) 70%);filter:blur(6px);animation:wglow 9s ease-in-out infinite alternate}
+.onb.wl .star{position:absolute;left:50%;top:22%;width:min(120vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);opacity:.5;animation:wspin 90s linear infinite}
+@keyframes wglow{from{transform:translateY(0) scale(1)}to{transform:translateY(8%) scale(1.15)}}
+@keyframes wspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.onb .obf{position:sticky;bottom:0;margin-top:auto;padding-top:22px;background:linear-gradient(to top,#06150F 65%,rgba(6,21,15,0))}
+.onb .och button{transition:transform .15s,background .2s,border-color .2s}
+.onb .och button:active{transform:scale(.98)}
+.onb .och button.on::after{content:"✓";margin-left:auto;font-weight:800}
+.onb .btn.gold.big{box-shadow:0 10px 30px -10px rgba(208,242,76,.55);min-height:56px;font-size:17px}
+.onb .btn.gold.big:active{transform:scale(.985)}
+@media (prefers-reduced-motion:no-preference){.onb .obb>*{animation:obin .55s cubic-bezier(.2,.8,.2,1) both}.onb .obb>*:nth-child(2){animation-delay:.07s}.onb .obb>*:nth-child(3){animation-delay:.14s}.onb .obb>*:nth-child(4){animation-delay:.21s}.onb .obb>*:nth-child(5){animation-delay:.28s}}
+.pwe{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--lime);margin:0}
+.onb .pwlist,.pwlist{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.pwlist li{display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:14.5px;line-height:1.35}
+.pwlist li>span{font-size:22px;line-height:1}
+.pwlist li small{display:block;opacity:.72;font-size:13px}
+.pw-plans{display:flex;flex-direction:column;gap:9px}
+.pw-plan{position:relative;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:18px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:64px;font:inherit}
+.pw-plan>span{flex:1}.pw-plan b{display:block;font-size:16px}.pw-plan small{display:block;opacity:.7;font-size:12.5px;font-weight:400}
+.pw-plan strong{font-size:18px;text-align:right;font-variant-numeric:tabular-nums}.pw-plan strong small{font-size:11.5px}
+.pw-plan i{position:absolute;top:-9px;right:14px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--lime);color:#121A06;padding:3px 9px;border-radius:20px}
+.pw-plan.on{border-color:var(--lime);background:rgba(208,242,76,.12);box-shadow:0 0 0 3px rgba(208,242,76,.18)}
+.onb .pw-plan{color:#F4F7EC;border-color:rgba(255,255,255,.2)}
+.pwfine{font-size:11.5px;opacity:.6;text-align:center;margin:0;line-height:1.4}
+.pwh{border-radius:24px;padding:20px 18px;background:linear-gradient(160deg,#0F4733,#06160F);color:#F4F7EC;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.pwh h2{font-size:26px;line-height:1.12;letter-spacing:-.03em;margin:0}
+.pwh p{margin:0}
+.pwh .sub{opacity:.78;font-size:14.5px;line-height:1.45}
+.widget.lk{cursor:pointer}.widget.lk>*:not(.wlk){opacity:.38;filter:blur(1.5px)}
+.widget.lk::after{content:"🔒 Premium";position:absolute;right:12px;bottom:12px;z-index:3;background:#D0F24C;color:#121A06;font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px}
+.widget .wlk{position:absolute!important;inset:auto 12px 12px auto;z-index:3;background:#D0F24C;color:#121A06;font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px}
+
 .wgs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px}
 .wgs .widget{flex:none;scroll-snap-align:start}
 .widget.wide{width:344px;max-width:calc(100vw - 72px)}
@@ -1707,8 +1740,8 @@ function vStats(){
 }
 const IS_NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const LEGAL='https://aounabou.github.io/tracker-deen-claude/',CONTACT='contact@tracker-deen.app',APPV='1.0.0';
-function premCard(){const N=window.TDNative;if(!N||!N.ready)return '';const on=N.premium;
-  return `<div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Tracker Deen Premium</b><p class="muted small">${on?'Abonnement actif. Merci pour ton soutien.':'Soutiens le projet et débloque les options Premium.'}</p>${on?'<button class="btn ghost" data-act="prem_manage">Gérer mon abonnement</button>':'<button class="btn" data-act="prem_buy">Voir les offres</button>'}<button class="btn ghost sm" data-act="prem_restore">Restaurer mes achats</button></div>`}
+function premCard(){const on=isPrem(),N=window.TDNative;
+  return `<div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Deen Premium</b><p class="muted small">${on?'Premium actif. Merci, ça compte vraiment pour la suite du projet.':'Habitudes illimitées, les 3 widgets et toutes les nouveautés à venir. À partir de 2,50 € par mois.'}</p>${on?(N?'<button class="btn ghost" data-act="prem_manage">Gérer mon abonnement</button>':'<button class="btn ghost" data-act="prem_off">Désactiver l\'aperçu Premium</button>'):'<button class="btn" data-act="prem_open">Découvrir Premium</button>'}${N?'<button class="btn ghost sm" data-act="prem_restore">Restaurer mes achats</button>':''}</div>`}
 function vSettings(){
   const c=S.settings,nx=nextPrayer(),model=plantModel();
   return `${header('Réglages','',`<button class="icon-btn" data-act="go" data-v="home" aria-label="Retour">${ic('close')}</button>`)}<div class="stack">
@@ -23026,6 +23059,7 @@ function renderSheet(){
     <div class="kpis"><div class="kpi"><p class="eyebrow">Série</p><b class="num">${st} j</b></div><div class="kpi"><p class="eyebrow">Jours de soin</p><b class="num">${Math.round(p.xp)}</b></div></div>
     <p class="muted" style="margin:12px 0">${p.w>.25?`Elle a un peu soif. Un petit geste aujourd'hui suffit à lui redonner des couleurs.`:p.done>=1?"Elle s'est ouverte grâce à ton geste d'aujourd'hui.":'Un geste aujourd\'hui, et elle s\'ouvrira.'}</p>
     <button class="btn gold block" data-act="shareopen" data-id="${p.id==='salah'?'salah':p.id==='quran'?'quran':p.id==='dhikr'?'dhikr':p.id}">${ic('share')} Partager cette série</button>`}
+  else if(SHEET.type==='prem')h=premSheet();
   else if(SHEET.type==='qt')h=qtSheet();
   else if(SHEET.type==='qjump')h=jumpSheet();
   else if(SHEET.type==='task')h=taskSheet();
@@ -23137,7 +23171,12 @@ function act(a,el,ev){
     (async()=>{try{if(a==='signup'){const r=await sb.auth.signUp({email:m,password:pw});if(r.error)throw r.error;toast(r.data&&r.data.session?'Compte créé ✓':'Compte créé. Confirme ton email, puis connecte-toi.')}else{const r=await sb.auth.signInWithPassword({email:m,password:pw});if(r.error)throw r.error;toast('Connecté ✓')}UI.pw=''}catch(e){toast(/fetch|network|load failed/i.test(e.message||'')?"Serveur bloqué dans cet aperçu. Ouvre l'app depuis son adresse GitHub Pages.":esc(e.message||'Connexion impossible'))}})();break}
   case 'delacct':if(UI.arm!=='delacct'){UI.arm='delacct';render();setTimeout(()=>{if(UI.arm==='delacct'){UI.arm=null;render()}},6000);break}
     UI.arm=null;(async()=>{try{const r=await sb.functions.invoke('delete-account');if(r.error)throw r.error;try{await sb.auth.signOut()}catch(e){}S.acct={email:'',on:false};S.srv=null;S.outbox=[];save();render();toast('Compte supprimé. Tes données serveur sont effacées.')}catch(e){toast('Suppression impossible pour le moment. Réessaie, ou écris-nous.')}})();break;
-  case 'prem_buy':window.TDNative&&TDNative.buy().then(()=>render());break;
+  case 'prem_open':openPrem(D.why);break;
+  case 'prem_off':S.settings.premPreview=false;save();render();break;
+  case 'plan':{UI.plan=D.id;buzz(8);document.querySelectorAll('.pw-plan').forEach(b=>b.classList.toggle('on',b.dataset.id===D.id));document.querySelectorAll('#pwcta').forEach(b=>b.textContent=pwCta(D.id));document.querySelectorAll('#pwfine').forEach(b=>b.textContent=pwFine(D.id));break}
+  case 'prem_buy':{const fin=()=>{if(UI.ob&&UI.ob.step===13&&!S.onboarded){act('obgo',el,ev)}else{if(SHEET)closeSheet();render();toast('Bienvenue dans Deen Premium 🌙')}};
+    if(window.TDNative){TDNative.buy().then(()=>{if(isPrem())fin();else render()})}else{S.settings.premPreview=true;save();fin()}break}
+  case 'pwfree':act('obgo',el,ev);break;
   case 'prem_restore':window.TDNative&&TDNative.restore().then(()=>render());break;
   case 'prem_manage':window.TDNative&&TDNative.manage();break;
   case 'logout':(async()=>{try{if(sb)await sb.auth.signOut()}catch(e){}S.acct={email:'',on:false};S.srv=null;save();render()})();break;
@@ -23156,7 +23195,7 @@ function act(a,el,ev){
   case 'htype':UI.newHabit.type=D.t;if(D.t==='count'&&UI.newHabit.target<=1)UI.newHabit.target=5;if(D.t==='check')UI.newHabit.target=1;render();break;
   case 'hday':{const a=UI.newHabit.days,d=+D.d,i=a.indexOf(d);if(i>=0){if(a.length>1)a.splice(i,1)}else a.push(d);render();break}
   case 'hpre':{const p=PRESETS[+D.i];UI.newHabit={name:p.n,e:p.e,cat:p.c,type:p.type,target:p.target,unit:p.unit,step:p.step,days:p.days.slice()};render();break}
-  case 'hadd':{const nh=UI.newHabit,n=nh.name.trim();if(!n){toast('Donne un nom à ton habitude.');break}if(S.habits.length>=MAXH){toast(`${MAXH} habitudes au maximum.`);break}
+  case 'hadd':{const nh=UI.newHabit,n=nh.name.trim();if(!n){toast('Donne un nom à ton habitude.');break}if(S.habits.length>=MAXH){toast(`${MAXH} habitudes au maximum.`);break}if(!isPrem()&&S.habits.length>=FREE_HABITS){openPrem('habits');break}
     const tg=nh.type==='count'?Math.max(1,parseFloat(String(nh.target).replace(',','.'))||1):1;
     commit(()=>{S.habits.push(mkHabit({n:n.slice(0,32),e:nh.e,c:nh.cat,type:nh.type,target:tg,unit:(nh.unit||'').trim(),step:autoStep(tg),days:nh.days.slice(),time:nh.time||''}))});UI.newHabit=newH(nh.cat);render();toast('Habitude ajoutée · +10 XP à chaque fois ⚡');break}
   case 'hdel':if(UI.arm===D.id){commit(()=>{S.habits=S.habits.filter(h=>h.id!==D.id);for(const k in S.days){delete S.days[k].habits[D.id];if(S.days[k].hv)delete S.days[k].hv[D.id]}});UI.arm=null;render()}else{UI.arm=D.id;render()}break;
@@ -23229,7 +23268,7 @@ function act(a,el,ev){
   case 'undo':{const t=$('#toast'),u=t._undo;t.classList.remove('on');if(u)u();break}
   case 'obnext':obGo(UI.ob.step+1);break;
   case 'obprev':obGo(UI.ob.step-1);break;
-  case 'obq':{const a=UI.ob.q[D.k],v=+D.v,x=a.indexOf(v);if(x>=0)a.splice(x,1);else a.push(v);el.classList.toggle('on');break}
+  case 'obq':{buzz(8);const a=UI.ob.q[D.k],v=+D.v,x=a.indexOf(v);if(x>=0)a.splice(x,1);else a.push(v);el.classList.toggle('on');break}
   case 'obnotif':{S.settings.notif=true;save();const go=()=>obGo(UI.ob.step+1);try{if(window.TDNative&&TDNative.schedule){TDNative.schedule();go();break}if('Notification' in window&&Notification.requestPermission){Notification.requestPermission().then(go).catch(go);break}}catch(e){}go();break}
   case 'obpre':{const i=+D.i,a=UI.ob.pre,x=a.indexOf(i);if(x>=0)a.splice(x,1);else a.push(i);el.classList.toggle('on');break}
   case 'obgo':case 'obdemo':{const c=CITIES[UI.ob.city]||CITIES[0];S.name=UI.ob.name.trim().slice(0,24);if(!S.loc.auto){S.loc={n:c.n,la:c.la,lo:c.lo,tz:c.tz,cc:CCP[c.n]};S.settings.method=c.m}S.settings.pace=(UI.ob&&PACES[UI.ob.pace])?UI.ob.pace:'deb';if(UI.ob.q&&(UI.ob.q.mot.length||UI.ob.q.obs.length))S.profile={mot:UI.ob.q.mot.slice(),obs:UI.ob.q.obs.slice()};S.onboarded=true;S.installDate=today();
@@ -23246,7 +23285,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qadd'
 /* ---------- Accueil / initialisation ---------- */
 const OBMOT=[['🕌','Être plus régulier dans mes prières'],['📖','Lire le Coran chaque jour'],['🤲','Retrouver la paix et la sérénité'],['🗓️','Mieux organiser ma journée'],['🌱','Construire de bonnes habitudes']];
 const OBOBS=[['⏰','Je perds la notion du temps'],['📱','Je suis souvent distrait'],['🌀','Je ne sais pas par où commencer'],['💤','Je manque d\'énergie'],['🔁','Je commence, puis je lâche']];
-const OBN=13;
+const OBN=14;
 function obPlan(){const c=CITIES[UI.ob.city]||CITIES[0],o=S.loc;try{if(!S.loc.auto)S.loc={n:c.n,la:c.la,lo:c.lo,tz:c.tz,cc:CCP[c.n]};return ptimes(today(),S.loc.auto?undefined:c.m)}finally{S.loc=o}}
 function obHTML(){
   const o=UI.ob,n=o.step,q=o.q,nm=o.name.trim();
@@ -23265,9 +23304,10 @@ function obHTML(){
   else if(n===9)b=`<h2>Et dans ta vie de <em>tous les jours</em> ?</h2><p class="sub">Choisis des habitudes à suivre en plus de la prière. Facultatif.</p><div class="chips">${OBPRE.map(i=>`<button class="chip ${o.pre.includes(i)?'on':''}" data-act="obpre" data-i="${i}">${PRESETS[i].e} ${PRESETS[i].n}</button>`).join('')}</div>`;
   else if(n===10){let r={};try{r=obPlan()||{}}catch(e){}const row=(k,l)=>r[k]!=null?`<div><time>${fmtT(r[k])}</time>${l}</div>`:'';b=`<h2>Voici ton plan${nm?', '+esc(nm):''}</h2><p class="sub">Tes prières du jour à ${esc((CITIES[o.city]||CITIES[0]).n)}${S.loc.auto?' (ta position)':''}.</p><div class="plan">${row('fajr','Fajr')}${row('dhuhr','Dhuhr')}${row('asr','Asr')}${row('maghrib','Maghrib')}${row('isha','Isha')}${o.pre.map(i=>`<div class="hb"><time>${PRESETS[i].e}</time>${PRESETS[i].n}</div>`).join('')}<div class="hb"><time>🌅</time>Adhkar du matin et du soir</div></div>`}
   else if(n===11)b=`<h2>Ne manque pas <em>ta prière</em></h2><p class="sub">Autorise les rappels pour être prévenu à l'approche de chaque prière. Tu pourras les régler ou les couper à tout moment.</p><div class="ba"><div class="af" style="grid-column:1/-1"><b>Deen</b><span>🕌 Asr dans 10 minutes</span></div></div>`,f=`<div class="obf"><button class="btn gold big" data-act="obnotif">Autoriser les rappels</button><button class="btn ghost" data-act="obnext">Plus tard</button></div>`;
-  else if(n===12){const m=o.q.mot.map(i=>OBMOT[i][1].replace(/^./,c=>c.toLowerCase())).slice(0,3);b=`<h2>Ta <em>niyya</em></h2><div class="prom"><p style="margin:0 0 6px">Bismillah${nm?', '+esc(nm):''}. Je m'engage, à mon rythme et avec bienveillance, à :</p><ul style="padding-left:20px;margin:0">${(m.length?m:['avancer un geste après l\'autre']).map(x=>`<li>${esc(x)}</li>`).join('')}<li>reprendre sans culpabilité quand je trébuche</li></ul></div><p class="sub">Allah ne regarde pas la perfection, mais la sincérité.</p>`,f=cta('Je commence 🌙','obgo')}
-  else b=`<p class="bsm">بِسْمِ اللَّهِ</p><h1>Deen</h1><p class="serif">Cultive ta constance, un geste après l'autre. Chaque bonne action te fait gagner de l'XP et monter en niveau.</p>`,f=`<div class="obf"><button class="btn gold big" data-act="obnext">Commencer</button><button class="btn ghost" data-act="obdemo">Voir une démo avec des données</button><p class="eyebrow" style="text-align:center;color:rgba(255,248,230,.5)">Tes données restent sur ton appareil</p></div>`;
-  if(n===0)return `<div class="onb st"><div class="bgsvg">${gardenSVG({uid:'ob',par:'xMidYMax slice',phase:'dawn',still:false})}</div><div class="in" style="justify-content:flex-end">${b}${f}</div></div>`;
+  else if(n===12){const m=o.q.mot.map(i=>OBMOT[i][1].replace(/^./,c=>c.toLowerCase())).slice(0,3);b=`<h2>Ta <em>niyya</em></h2><div class="prom"><p style="margin:0 0 6px">Bismillah${nm?', '+esc(nm):''}. Je m'engage, à mon rythme et avec bienveillance, à :</p><ul style="padding-left:20px;margin:0">${(m.length?m:['avancer un geste après l\'autre']).map(x=>`<li>${esc(x)}</li>`).join('')}<li>reprendre sans culpabilité quand je trébuche</li></ul></div><p class="sub">Allah ne regarde pas la perfection, mais la sincérité.</p>`,f=cta('Continuer 🌙')}
+  else if(n===13)b=`<p class="pwe">AVANT DE COMMENCER</p><h2>Ne laisse pas une année de plus <em>filer</em>.</h2><p class="sub">Les journées se ressemblent, le temps passe vite, et un jour on se demande où sont passées toutes ces prières qu'on comptait faire « bientôt ». Ta constance d'aujourd'hui, c'est celle que tu auras demain.</p><ul class="pwlist"><li><span>🌫️</span><div>Une prière manquée, puis une autre, et le rythme s'effondre.<small>Deen te rattrape avant, avec tes rappels et ta série.</small></div></li><li><span>📖</span><div>Le Coran repoussé à « plus tard », année après année.<small>Une page par jour, mesurée et visible. À toi.</small></div></li><li><span>⏳</span><div>Le temps n'attend personne, ni toi, ni ceux que tu aimes.<small>Fais de la prière le centre de ta journée, pas ce qui reste d'elle.</small></div></li></ul>${premBody()}`,f=`<div class="obf" style="padding-top:10px"><button class="btn ghost sm" data-act="pwfree" style="align-self:center;border:0;opacity:.8">Continuer avec la version gratuite</button></div>`;
+  else b=`<p class="bsm">بِسْمِ اللَّهِ</p><h1>Deen</h1><p class="serif">Prie à l'heure. Lis chaque jour. Deviens constant, un geste après l'autre.</p>`,f=`<div class="obf"><button class="btn gold big" data-act="obnext">Commencer</button><p class="eyebrow" style="text-align:center;color:rgba(255,248,230,.5)">Tes données restent sur ton appareil</p></div>`;
+  if(n===0)return `<div class="onb st wl"><div class="glow"></div><svg class="star" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#D0F24C" stroke-opacity=".35" stroke-width=".6"><rect x="-55" y="-55" width="110" height="110"/><rect x="-55" y="-55" width="110" height="110" transform="rotate(45)"/><circle r="62"/><circle r="80" stroke-opacity=".18"/><rect x="-38" y="-38" width="76" height="76" transform="rotate(22.5)" stroke-opacity=".2"/><rect x="-38" y="-38" width="76" height="76" transform="rotate(67.5)" stroke-opacity=".2"/></g></svg><div class="in" style="justify-content:flex-end">${b}${f}</div></div>`;
   return `<div class="onb st"><div class="in">${top}<div class="obb">${b}</div>${f}</div></div>`;
 }
 function showOnb(){
@@ -23281,8 +23321,24 @@ function widgetData(){
   for(let d=0;d<3;d++){const kk=d?addDays(k,d):k,t=ptimes(kk);for(const p of SAL){const ms=now+((t[p]-n.h)+24*d)*3600e3;if(ms>now-60000)pr.push({n:SALN[p],t:Math.round(ms)})}}
   const isD=t=>t.rec?!!(t.dd&&t.dd[k]):!!t.done;
   tasksOn(k).filter(t=>!isD(t)).forEach(t=>{const m=/^(\d+):(\d+)/.exec(t.time||'');tk.push({n:String(t.title||'').slice(0,60),t:m?Math.round(now+((+m[1]+ +m[2]/60)-n.h)*3600e3):0})});
-  return {v:1,upd:now,pr:pr.slice(0,8),tk:tk.slice(0,6),pct:Math.round(score(k)*100)};
+  return {v:1,upd:now,pr:pr.slice(0,8),tk:tk.slice(0,6),pct:Math.round(score(k)*100),prem:isPrem()};
 }
+
+const PLANS=[{id:'y',n:'Annuel',p:'29,99 €',per:' /an',sub:'2,50 €/mois · 7 jours offerts',tag:'Le plus choisi'},{id:'m',n:'Mensuel',p:'4,99 €',per:' /mois',sub:'Sans engagement'},{id:'l',n:'À vie',p:'79,99 €',per:'',sub:'Un seul paiement, pour toujours'}];
+const FREE_HABITS=5;
+const isPrem=()=>{const N=window.TDNative;return !!(N?N.premium:S.settings.premPreview)};
+function openPrem(why){UI.plan=UI.plan||'y';openSheet({type:'prem',why:why||''})}
+function pwCta(id){return id==='y'?'Commencer mes 7 jours offerts':id==='m'?'Débloquer Premium · 4,99 €/mois':'Débloquer à vie · 79,99 €'}
+function pwFine(id){return id==='y'?'7 jours gratuits, puis 29,99 €/an. Annulable à tout moment dans les réglages de ton compte App Store, au moins 24 h avant la fin de l\'essai.':id==='m'?'4,99 € par mois, renouvelé automatiquement. Annulable à tout moment dans les réglages de ton compte App Store.':'Paiement unique de 79,99 €, sans abonnement.'}
+function premBody(){const id=UI.plan||'y';
+  return `<div class="pw-plans">${PLANS.map(p=>`<button class="pw-plan ${id===p.id?'on':''}" data-act="plan" data-id="${p.id}">${p.tag?`<i>${p.tag}</i>`:''}<span><b>${p.n}</b><small>${p.sub}</small></span><strong>${p.p}<small>${p.per}</small></strong></button>`).join('')}</div>
+  <button class="btn gold big block" id="pwcta" data-act="prem_buy" style="width:100%">${pwCta(id)}</button><p class="pwfine" id="pwfine">${pwFine(id)}</p>
+  ${window.TDNative?'<button class="btn ghost sm" data-act="prem_restore" style="align-self:center">Restaurer mes achats</button>':'<p class="pwfine">Aperçu web : le vrai paiement se fait dans l\'app iPhone. Ce bouton active l\'aperçu Premium pour tester.</p>'}`}
+function premSheet(){const w=SHEET.why;
+  const T={habits:['Tu as une vraie routine. Ne la limite pas.','Tu as déjà '+FREE_HABITS+' habitudes. Avec Premium, tu en suis autant que ta vie en demande.'],widgets:['Garde ta journée sous les yeux.','Tes tâches et ton anneau du jour, directement sur ton écran d\'accueil.']}[w]||['Ce que tu construis chaque jour mérite d\'être protégé.','Deen Premium, pour rester constant quand la vie accélère.'];
+  return `<div class="pwh"><p class="pwe">DEEN PREMIUM</p><h2>${T[0]}</h2><p class="sub">${T[1]}</p></div>
+  <ul class="pwlist" style="margin-bottom:16px"><li><span>♾️</span><div><b>Habitudes illimitées</b><small>Au lieu de ${FREE_HABITS} en version gratuite.</small></div></li><li><span>📱</span><div><b>Les 3 widgets</b><small>Prière, prochaine tâche, anneau de ta journée.</small></div></li><li><span>🌙</span><div><b>Tout ce qui arrive ensuite</b><small>Chaque nouveauté Premium est incluse.</small></div></li><li><span>💚</span><div><b>Un projet indépendant, soutenu par toi</b><small>Pas de publicité, jamais.</small></div></li></ul>
+  <div class="stack" style="gap:10px">${premBody()}<button class="btn ghost" data-act="sheetclose">Plus tard</button></div>`}
 function wdgGallery(nx){
   const n=nowIn(S.loc.tz),k=n.key,tm=t=>{const m=/^(\d+):(\d+)/.exec(t||'');return m?+m[1]+ +m[2]/60:null};
   const isD=t=>t.rec?!!(t.dd&&t.dd[k]):!!t.done;
@@ -23291,11 +23347,12 @@ function wdgGallery(nx){
   const lft=h=>{const d=h-n.h;if(d<0)return 'en cours';return 'dans '+fmtIn(d)};
   const one=first?`<div><p class="wl1">Prochaine tâche</p><b class="wbig" style="font-size:${first.h!=null?23:22}px;margin-top:6px;display:block">${first.h!=null?esc(lft(first.h)):'À faire'}</b></div><div><p style="font-weight:700;margin:0;font-size:15px;line-height:1.25">${esc(first.t.title)}</p><p class="wsub">${first.h!=null?fmtT(first.h):'Sans horaire'}</p></div>`:`<div><p class="wl1">Prochaine tâche</p></div><div><b class="wbig" style="font-size:24px">Tout est fait 🌿</b><p class="wsub">Rien d'autre aujourd'hui</p></div>`;
   const many=tk.slice(0,3).map(x=>`<div class="wtk"><time>${x.h!=null?fmtT(x.h):'·'}</time><span>${esc(x.t.title)}</span>${x.h!=null?`<em>${esc(lft(x.h))}</em>`:''}</div>`).join('')||`<div class="wtk"><span>Rien à faire pour le moment 🌿</span></div>`;
+  const pm=isPrem(),lk=pm?'':'lk',lka=pm?'':'data-act="prem_open" data-why="widgets"';
   return `<div class="wgs">
    <div class="widget"><div><p class="wl1">${SALN[nx.p]}</p><b class="wbig" style="margin-top:8px;display:block">${fmtT(nx.t)}</b></div><div><p class="wsub">dans ${fmtIn(nx.in)}</p></div></div>
-   <div class="widget">${one}</div>
-   <div class="widget wide"><p class="wl1">À venir aujourd'hui</p><div>${many}</div></div>
-   <div class="widget"><p class="wl1" style="text-align:center">Ma journée</p><div class="wring" style="--p:${pct}"><b>${pct}%</b></div></div>
+   <div class="widget ${lk}" ${lka}>${one}</div>
+   <div class="widget wide ${lk}" ${lka}><p class="wl1">À venir aujourd'hui</p><div>${many}</div></div>
+   <div class="widget ${lk}" ${lka}><p class="wl1" style="text-align:center">Ma journée</p><div class="wring" style="--p:${pct}"><b>${pct}%</b></div></div>
   </div>`;
 }
 function tick(){
