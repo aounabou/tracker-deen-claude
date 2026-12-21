@@ -688,6 +688,8 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text
 .pw-plan i{position:absolute;top:-9px;right:14px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--lime);color:#121A06;padding:3px 9px;border-radius:20px}
 .pw-plan.on{border-color:var(--lime);background:rgba(208,242,76,.12);box-shadow:0 0 0 3px rgba(208,242,76,.18)}
 .onb .pw-plan{color:#F4F7EC;border-color:rgba(255,255,255,.2)}
+.pw-plan.gone{opacity:.5;filter:grayscale(1);cursor:default}.pw-plan.gone i{background:#8a8f8c;color:#fff}.pw-plan.gone strong{text-decoration:line-through}
+.pwbar{display:block;height:5px;border-radius:5px;background:rgba(127,127,127,.25);margin-top:7px;overflow:hidden}.pwbar u{display:block;height:100%;background:var(--lime);border-radius:5px;text-decoration:none}
 .pwfine{font-size:11.5px;opacity:.6;text-align:center;margin:0;line-height:1.4}
 .pwh{border-radius:24px;padding:20px 18px;background:linear-gradient(160deg,#0F4733,#06160F);color:#F4F7EC;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
 .pwh h2{font-size:26px;line-height:1.12;letter-spacing:-.03em;margin:0}
@@ -23175,7 +23177,7 @@ function act(a,el,ev){
   case 'prem_off':S.settings.premPreview=false;save();render();break;
   case 'plan':{UI.plan=D.id;buzz(8);document.querySelectorAll('.pw-plan').forEach(b=>b.classList.toggle('on',b.dataset.id===D.id));document.querySelectorAll('#pwcta').forEach(b=>b.textContent=pwCta(D.id));document.querySelectorAll('#pwfine').forEach(b=>b.textContent=pwFine(D.id));break}
   case 'prem_buy':{const fin=()=>{if(UI.ob&&UI.ob.step===13&&!S.onboarded){act('obgo',el,ev)}else{if(SHEET)closeSheet();render();toast('Bienvenue dans Deen Premium 🌙')}};
-    if(window.TDNative){TDNative.buy().then(()=>{if(isPrem())fin();else render()})}else{S.settings.premPreview=true;save();fin()}break}
+    if(window.TDNative){TDNative.buy(UI.plan).then(()=>{if(isPrem())fin();else render()})}else{S.settings.premPreview=true;save();fin()}break}
   case 'pwfree':act('obgo',el,ev);break;
   case 'prem_restore':window.TDNative&&TDNative.restore().then(()=>render());break;
   case 'prem_manage':window.TDNative&&TDNative.manage();break;
@@ -23314,7 +23316,7 @@ function showOnb(){
   UI.ob={name:'',city:Math.max(0,CITIES.findIndex(c=>c.n===S.loc.n)),pre:[],pace:'deb',step:0,q:{mot:[],obs:[]}};
   $('#onb').innerHTML=obHTML();
 }
-function obGo(n){UI.ob.step=Math.max(0,Math.min(OBN-1,n));$('#onb').innerHTML=obHTML();const e=document.querySelector('#onb .onb');if(e)e.scrollTop=0}
+function obGo(n){if(n===13)offerLoad();UI.ob.step=Math.max(0,Math.min(OBN-1,n));$('#onb').innerHTML=obHTML();const e=document.querySelector('#onb .onb');if(e)e.scrollTop=0}
 
 function widgetData(){
   const n=nowIn(S.loc.tz),k=n.key,now=Date.now(),pr=[],tk=[];
@@ -23326,12 +23328,25 @@ function widgetData(){
 
 const PLANS=[{id:'y',n:'Annuel',p:'29,99 €',per:' /an',sub:'2,50 €/mois · 7 jours offerts',tag:'Le plus choisi'},{id:'m',n:'Mensuel',p:'4,99 €',per:' /mois',sub:'Sans engagement'},{id:'l',n:'À vie',p:'79,99 €',per:'',sub:'Un seul paiement, pour toujours'}];
 const FREE_HABITS=5;
+let OFFER=null,OFFER_T=0;
+async function offerLoad(force){
+  if(!force&&Date.now()-OFFER_T<60000)return;OFFER_T=Date.now();
+  try{const r=await fetch(SB_URL+'/functions/v1/offer-status',{headers:{apikey:SB_KEY}});if(!r.ok)throw 0;const j=await r.json();if(typeof j.left!=='number')throw 0;
+    const ch=!OFFER||OFFER.left!==j.left;OFFER=j;
+    if(ch){if(SHEET&&SHEET.type==='prem')renderSheet();else if(UI.ob&&UI.ob.step===13&&!S.onboarded)obGo(13)}}
+  catch(e){/* pas de réseau ou compteur indisponible : l'offre à vie reste cachée, jamais de faux chiffre */}
+}
+function planList(){
+  const l=PLANS.find(p=>p.id==='l'),out=PLANS.filter(p=>p.id!=='l');
+  if(OFFER&&OFFER.total>0){const left=OFFER.left,gone=left<=0;
+    out.push(Object.assign({},l,gone?{gone:true,tag:'Épuisé',sub:'Les '+OFFER.total+' places sont parties. Prochain drop bientôt.'}:{tag:'Édition limitée',sub:'Plus que '+left+' place'+(left>1?'s':'')+' sur '+OFFER.total,bar:Math.round((OFFER.total-left)/OFFER.total*100)}))}
+  return out}
 const isPrem=()=>{const N=window.TDNative;return !!(N?N.premium:S.settings.premPreview)};
-function openPrem(why){UI.plan=UI.plan||'y';openSheet({type:'prem',why:why||''})}
+function openPrem(why){UI.plan=UI.plan||'y';openSheet({type:'prem',why:why||''});offerLoad(true)}
 function pwCta(id){return id==='y'?'Commencer mes 7 jours offerts':id==='m'?'Débloquer Premium · 4,99 €/mois':'Débloquer à vie · 79,99 €'}
 function pwFine(id){return id==='y'?'7 jours gratuits, puis 29,99 €/an. Annulable à tout moment dans les réglages de ton compte App Store, au moins 24 h avant la fin de l\'essai.':id==='m'?'4,99 € par mois, renouvelé automatiquement. Annulable à tout moment dans les réglages de ton compte App Store.':'Paiement unique de 79,99 €, sans abonnement.'}
-function premBody(){const id=UI.plan||'y';
-  return `<div class="pw-plans">${PLANS.map(p=>`<button class="pw-plan ${id===p.id?'on':''}" data-act="plan" data-id="${p.id}">${p.tag?`<i>${p.tag}</i>`:''}<span><b>${p.n}</b><small>${p.sub}</small></span><strong>${p.p}<small>${p.per}</small></strong></button>`).join('')}</div>
+function premBody(){let id=UI.plan||'y';const pl=planList();if(!pl.find(p=>p.id===id&&!p.gone))id=UI.plan='y';
+  return `<div class="pw-plans">${pl.map(p=>p.gone?`<div class="pw-plan gone" aria-disabled="true"><i>${p.tag}</i><span><b>${p.n}</b><small>${p.sub}</small></span><strong>${p.p}</strong></div>`:`<button class="pw-plan ${id===p.id?'on':''}" data-act="plan" data-id="${p.id}">${p.tag?`<i>${p.tag}</i>`:''}<span><b>${p.n}</b><small>${p.sub}</small>${p.bar!=null?`<em class="pwbar"><u style="width:${p.bar}%"></u></em>`:''}</span><strong>${p.p}<small>${p.per}</small></strong></button>`).join('')}</div>
   <button class="btn gold big block" id="pwcta" data-act="prem_buy" style="width:100%">${pwCta(id)}</button><p class="pwfine" id="pwfine">${pwFine(id)}</p>
   ${window.TDNative?'<button class="btn ghost sm" data-act="prem_restore" style="align-self:center">Restaurer mes achats</button>':'<p class="pwfine">Aperçu web : le vrai paiement se fait dans l\'app iPhone. Ce bouton active l\'aperçu Premium pour tester.</p>'}`}
 function premSheet(){const w=SHEET.why;
@@ -23366,7 +23381,7 @@ pfi.addEventListener('change',async()=>{const f=pfi.files&&pfi.files[0];pfi.valu
  if(job.mode==='prayer'){const{p,k}=job;if(!canOntime(k,p)){toast("Le temps de cette prière est passé : elle compte en retard.");return}commit(()=>{const d=day(k,true);d.salah[p]='ontime';d.proof=d.proof||{};d.proof[p]={t:Date.now(),img};pruneProofs()},{pop:'s'+p});enqueue('prayer',p,{local_day:k},img);buzz();toast(`${SALN[p]} validée à l'heure · +${XPS.ontime} XP 📷`)}
  else if(job.mode==='dhikr'){commit(()=>{const d=day(today(),true);d.tasbih=(d.tasbih||0)+job.n;S.tasbih.total+=job.n;d.tx=(d.tx||[]).concat({n:job.n,t:Date.now(),img});pruneProofs()});enqueue('dhikr',null,{count:job.n},img);UI.dxn='';render();toast(`${job.n} dhikr ajoutés · photo enregistrée 📷`)}});}
 setInterval(()=>{const q=S.qt;if(!SHEET||SHEET.type!=='qt'||!q||q.fin)return;const c=$('#qtc');if(!c)return;const el=Math.floor((Date.now()-q.start)/1000),tot=q.min*60,rem=Math.max(0,tot-el);c.textContent=rem>0?mmss(rem):'Terminé';const b=$('#qtb');if(b)b.style.width=Math.min(100,el/tot*100)+'%'},1000);
-if(!S.onboarded)showOnb();
+if(!S.onboarded)showOnb();offerLoad();
 render();
 if(S.loc.auto)geolocate(true);
 setInterval(tick,1000);

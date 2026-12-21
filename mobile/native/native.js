@@ -35,10 +35,12 @@ if (Capacitor.isNativePlatform()) {
       if (id) { const r = await Purchases.logIn({ appUserID: id }); setInfo(r.customerInfo); }
     } catch (e) {}
   }
-  N.buy = async () => {
+  N.buy = async (plan) => {
     try {
       const { current } = await Purchases.getOfferings();
-      const pkg = current && current.availablePackages && current.availablePackages[0];
+      const want = { y: 'ANNUAL', m: 'MONTHLY', l: 'LIFETIME' }[plan];
+      const pk = (current && current.availablePackages) || [];
+      const pkg = pk.find((x) => x.packageType === want) || pk[0];
       if (!pkg) { alert('Aucune offre disponible pour le moment.'); return; }
       const r = await Purchases.purchasePackage({ aPackage: pkg });
       setInfo(r.customerInfo);
