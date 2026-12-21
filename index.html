@@ -1762,6 +1762,7 @@ function vSettings(){
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Compte</b><p class="muted small">Tes données restent sur cet appareil. Pour la boutique et les points, connecte-toi depuis l'onglet Niveau.</p><input type="email" id="semail" data-bind="email" placeholder="email@exemple.com" value="${esc(c.email)}" autocomplete="email"></div>
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Données</b>${IS_NATIVE?'':'<button class="btn soft" data-act="demo">Charger des données de démonstration</button>'}<button class="btn ghost" data-act="reset" style="${UI.arm==='reset'?'background:var(--st-missed);color:#fff;border-color:transparent':''}">${UI.arm==='reset'?'Confirmer : tout effacer':'Tout effacer'}</button></div>
   ${premCard()}
+  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Introduction</b><p class="muted small">Revois l'écran d'accueil et le questionnaire. Tes données ne sont pas modifiées.</p><button class="btn ghost" data-act="obreplay">Revoir l'introduction</button></div>
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Légal</b><a class="btn ghost" style="text-decoration:none" href="${LEGAL}privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a><a class="btn ghost" style="text-decoration:none" href="${LEGAL}terms.html" target="_blank" rel="noopener">Conditions d'utilisation</a><p class="tiny muted">Contact : ${CONTACT}</p></div>
   <p class="tiny muted" style="text-align:center">Tracker Deen · version ${APPV}</p></div>`;
 }
@@ -23173,10 +23174,11 @@ function act(a,el,ev){
     (async()=>{try{if(a==='signup'){const r=await sb.auth.signUp({email:m,password:pw});if(r.error)throw r.error;toast(r.data&&r.data.session?'Compte créé ✓':'Compte créé. Confirme ton email, puis connecte-toi.')}else{const r=await sb.auth.signInWithPassword({email:m,password:pw});if(r.error)throw r.error;toast('Connecté ✓')}UI.pw=''}catch(e){toast(/fetch|network|load failed/i.test(e.message||'')?"Serveur bloqué dans cet aperçu. Ouvre l'app depuis son adresse GitHub Pages.":esc(e.message||'Connexion impossible'))}})();break}
   case 'delacct':if(UI.arm!=='delacct'){UI.arm='delacct';render();setTimeout(()=>{if(UI.arm==='delacct'){UI.arm=null;render()}},6000);break}
     UI.arm=null;(async()=>{try{const r=await sb.functions.invoke('delete-account');if(r.error)throw r.error;try{await sb.auth.signOut()}catch(e){}S.acct={email:'',on:false};S.srv=null;S.outbox=[];save();render();toast('Compte supprimé. Tes données serveur sont effacées.')}catch(e){toast('Suppression impossible pour le moment. Réessaie, ou écris-nous.')}})();break;
+  case 'obreplay':UI.view='home';showOnb();UI.ob.name=S.name||'';window.scrollTo(0,0);break;
   case 'prem_open':openPrem(D.why);break;
   case 'prem_off':S.settings.premPreview=false;save();render();break;
   case 'plan':{UI.plan=D.id;buzz(8);document.querySelectorAll('.pw-plan').forEach(b=>b.classList.toggle('on',b.dataset.id===D.id));document.querySelectorAll('#pwcta').forEach(b=>b.textContent=pwCta(D.id));document.querySelectorAll('#pwfine').forEach(b=>b.textContent=pwFine(D.id));break}
-  case 'prem_buy':{const fin=()=>{if(UI.ob&&UI.ob.step===13&&!S.onboarded){act('obgo',el,ev)}else{if(SHEET)closeSheet();render();toast('Bienvenue dans Deen Premium 🌙')}};
+  case 'prem_buy':{const fin=()=>{if(UI.ob&&UI.ob.step===13&&document.querySelector('#onb .onb')){act('obgo',el,ev)}else{if(SHEET)closeSheet();render();toast('Bienvenue dans Deen Premium 🌙')}};
     if(window.TDNative){TDNative.buy(UI.plan).then(()=>{if(isPrem())fin();else render()})}else{S.settings.premPreview=true;save();fin()}break}
   case 'pwfree':act('obgo',el,ev);break;
   case 'prem_restore':window.TDNative&&TDNative.restore().then(()=>render());break;
@@ -23273,8 +23275,8 @@ function act(a,el,ev){
   case 'obq':{buzz(8);const a=UI.ob.q[D.k],v=+D.v,x=a.indexOf(v);if(x>=0)a.splice(x,1);else a.push(v);el.classList.toggle('on');break}
   case 'obnotif':{S.settings.notif=true;save();const go=()=>obGo(UI.ob.step+1);try{if(window.TDNative&&TDNative.schedule){TDNative.schedule();go();break}if('Notification' in window&&Notification.requestPermission){Notification.requestPermission().then(go).catch(go);break}}catch(e){}go();break}
   case 'obpre':{const i=+D.i,a=UI.ob.pre,x=a.indexOf(i);if(x>=0)a.splice(x,1);else a.push(i);el.classList.toggle('on');break}
-  case 'obgo':case 'obdemo':{const c=CITIES[UI.ob.city]||CITIES[0];S.name=UI.ob.name.trim().slice(0,24);if(!S.loc.auto){S.loc={n:c.n,la:c.la,lo:c.lo,tz:c.tz,cc:CCP[c.n]};S.settings.method=c.m}S.settings.pace=(UI.ob&&PACES[UI.ob.pace])?UI.ob.pace:'deb';if(UI.ob.q&&(UI.ob.q.mot.length||UI.ob.q.obs.length))S.profile={mot:UI.ob.q.mot.slice(),obs:UI.ob.q.obs.slice()};S.onboarded=true;S.installDate=today();
-    if(a==='obdemo'){seedDemo();checkAch();UI.view='home'}else UI.ob.pre.forEach(i=>{S.habits.push(mkHabit(PRESETS[i]))});save();$('#onb').innerHTML='';render();window.scrollTo(0,0);break}
+  case 'obgo':case 'obdemo':{const was=!!S.onboarded,c=CITIES[UI.ob.city]||CITIES[0];if(!was||UI.ob.name.trim())S.name=UI.ob.name.trim().slice(0,24);if(!was&&!S.loc.auto){S.loc={n:c.n,la:c.la,lo:c.lo,tz:c.tz,cc:CCP[c.n]};S.settings.method=c.m}S.settings.pace=(UI.ob&&PACES[UI.ob.pace])?UI.ob.pace:'deb';if(UI.ob.q&&(UI.ob.q.mot.length||UI.ob.q.obs.length))S.profile={mot:UI.ob.q.mot.slice(),obs:UI.ob.q.obs.slice()};S.onboarded=true;if(!was)S.installDate=today();
+    if(a==='obdemo'){seedDemo();checkAch();UI.view='home'}else if(!was)UI.ob.pre.forEach(i=>{S.habits.push(mkHabit(PRESETS[i]))});save();$('#onb').innerHTML='';render();window.scrollTo(0,0);break}
   }
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;act(t.dataset.act,t,e)});
@@ -23333,7 +23335,7 @@ async function offerLoad(force){
   if(!force&&Date.now()-OFFER_T<60000)return;OFFER_T=Date.now();
   try{const r=await fetch(SB_URL+'/functions/v1/offer-status',{headers:{apikey:SB_KEY}});if(!r.ok)throw 0;const j=await r.json();if(typeof j.left!=='number')throw 0;
     const ch=!OFFER||OFFER.left!==j.left;OFFER=j;
-    if(ch){if(SHEET&&SHEET.type==='prem')renderSheet();else if(UI.ob&&UI.ob.step===13&&!S.onboarded)obGo(13)}}
+    if(ch){if(SHEET&&SHEET.type==='prem')renderSheet();else if(UI.ob&&UI.ob.step===13&&document.querySelector('#onb .onb'))obGo(13)}}
   catch(e){/* pas de réseau ou compteur indisponible : l'offre à vie reste cachée, jamais de faux chiffre */}
 }
 function planList(){
