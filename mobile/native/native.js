@@ -1,5 +1,5 @@
 // Pont natif : abonnements (RevenueCat), rappels de prière (notifications locales).
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Purchases, LOG_LEVEL } from '@revenuecat/purchases-capacitor';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { App } from '@capacitor/app';
@@ -88,7 +88,20 @@ if (Capacitor.isNativePlatform()) {
   }
   N.schedule = schedule;
 
-  const boot = () => { initPurchases(); schedule(); };
+  // ---------- Widgets iOS (WidgetKit) ----------
+  let lastWd = '';
+  async function syncWidget() {
+    try {
+      if (platform !== 'ios') return;
+      const td = window.__td; if (!td || !td.wd) return;
+      const d = td.wd(); const key = JSON.stringify({ ...d, upd: 0 });
+      if (key === lastWd) return; lastWd = key;
+      await registerPlugin('TDWidget').update({ json: JSON.stringify(d) });
+    } catch (e) { /* plugin absent : les widgets ne sont pas installés */ }
+  }
+  N.syncWidget = syncWidget;
+
+  const boot = () => { initPurchases(); schedule(); syncWidget(); setInterval(syncWidget, 20000); };
   if (window.__td) boot(); else window.addEventListener('td-ready', boot, { once: true });
-  App.addListener('appStateChange', (s) => { if (s.isActive) { schedule(); syncUser(); } });
+  App.addListener('appStateChange', (s) => { if (s.isActive) { schedule(); syncUser(); lastWd = ''; syncWidget(); } });
 }

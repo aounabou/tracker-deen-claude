@@ -23230,7 +23230,7 @@ function act(a,el,ev){
   case 'obnext':obGo(UI.ob.step+1);break;
   case 'obprev':obGo(UI.ob.step-1);break;
   case 'obq':{const a=UI.ob.q[D.k],v=+D.v,x=a.indexOf(v);if(x>=0)a.splice(x,1);else a.push(v);el.classList.toggle('on');break}
-  case 'obnotif':{S.settings.notif=false;const go=()=>obGo(UI.ob.step+1);try{if('Notification' in window&&Notification.requestPermission){Notification.requestPermission().then(p=>{S.settings.notif=(p==='granted');go()}).catch(go);break}}catch(e){}go();break}
+  case 'obnotif':{S.settings.notif=true;save();const go=()=>obGo(UI.ob.step+1);try{if(window.TDNative&&TDNative.schedule){TDNative.schedule();go();break}if('Notification' in window&&Notification.requestPermission){Notification.requestPermission().then(go).catch(go);break}}catch(e){}go();break}
   case 'obpre':{const i=+D.i,a=UI.ob.pre,x=a.indexOf(i);if(x>=0)a.splice(x,1);else a.push(i);el.classList.toggle('on');break}
   case 'obgo':case 'obdemo':{const c=CITIES[UI.ob.city]||CITIES[0];S.name=UI.ob.name.trim().slice(0,24);if(!S.loc.auto){S.loc={n:c.n,la:c.la,lo:c.lo,tz:c.tz,cc:CCP[c.n]};S.settings.method=c.m}S.settings.pace=(UI.ob&&PACES[UI.ob.pace])?UI.ob.pace:'deb';if(UI.ob.q&&(UI.ob.q.mot.length||UI.ob.q.obs.length))S.profile={mot:UI.ob.q.mot.slice(),obs:UI.ob.q.obs.slice()};S.onboarded=true;S.installDate=today();
     if(a==='obdemo'){seedDemo();checkAch();UI.view='home'}else UI.ob.pre.forEach(i=>{S.habits.push(mkHabit(PRESETS[i]))});save();$('#onb').innerHTML='';render();window.scrollTo(0,0);break}
@@ -23276,6 +23276,13 @@ function showOnb(){
 }
 function obGo(n){UI.ob.step=Math.max(0,Math.min(OBN-1,n));$('#onb').innerHTML=obHTML();const e=document.querySelector('#onb .onb');if(e)e.scrollTop=0}
 
+function widgetData(){
+  const n=nowIn(S.loc.tz),k=n.key,now=Date.now(),pr=[],tk=[];
+  for(let d=0;d<3;d++){const kk=d?addDays(k,d):k,t=ptimes(kk);for(const p of SAL){const ms=now+((t[p]-n.h)+24*d)*3600e3;if(ms>now-60000)pr.push({n:SALN[p],t:Math.round(ms)})}}
+  const isD=t=>t.rec?!!(t.dd&&t.dd[k]):!!t.done;
+  tasksOn(k).filter(t=>!isD(t)).forEach(t=>{const m=/^(\d+):(\d+)/.exec(t.time||'');tk.push({n:String(t.title||'').slice(0,60),t:m?Math.round(now+((+m[1]+ +m[2]/60)-n.h)*3600e3):0})});
+  return {v:1,upd:now,pr:pr.slice(0,8),tk:tk.slice(0,6),pct:Math.round(score(k)*100)};
+}
 function wdgGallery(nx){
   const n=nowIn(S.loc.tz),k=n.key,tm=t=>{const m=/^(\d+):(\d+)/.exec(t||'');return m?+m[1]+ +m[2]/60:null};
   const isD=t=>t.rec?!!(t.dd&&t.dd[k]):!!t.done;
@@ -23308,7 +23315,7 @@ if(S.loc.auto)geolocate(true);
 setInterval(tick,1000);
 setInterval(rdTick,1000);
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{UI.lastAct=Date.now();if(UI.idle&&UI.view==='read'){UI.idle=false;paintPill()}},{passive:true}));
-document.addEventListener('td-rerender',()=>render());window.__td={S:()=>S,sb:()=>sb,today,ptimes,SAL,SALN,fmtT:typeof fmtT==='function'?fmtT:null};window.dispatchEvent(new Event('td-ready'));
+document.addEventListener('td-rerender',()=>render());window.__td={wd:widgetData,S:()=>S,sb:()=>sb,today,ptimes,SAL,SALN,fmtT:typeof fmtT==='function'?fmtT:null};window.dispatchEvent(new Event('td-ready'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStatus()});setInterval(()=>{if(!document.hidden)refreshStatus()},60000);
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('achc')){UI.achO=UI.achO||{};UI.achO[t.dataset.c]=t.open}},true);
 {const n0=checkAch();if(n0.length){save();render();setTimeout(()=>toast(n0.length===1?`Succès : ${esc(n0[0].name)} · +${n0[0].xp} XP`:`${n0.length} succès déjà débloqués · +${n0.reduce((a,x)=>a+x.xp,0)} XP`),1500)}}
