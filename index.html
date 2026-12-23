@@ -23399,7 +23399,24 @@ function tick(){
 }
 applyTheme();UI.cu=true;UI.enter=true;
 {const pfi=document.createElement('input');pfi.type='file';pfi.accept='image/*';pfi.setAttribute('capture','environment');pfi.id='pf';pfi.style.display='none';document.body.appendChild(pfi);
+async function verifyPhoto(kind,count,img){
+  try{if(!sb||!acct().on)return{err:'compte'};
+    const r=await sb.functions.invoke('verify-photo',{body:{kind,count,image:img}});
+    if(r.error||!r.data||typeof r.data.ok!=='boolean')return{err:'reseau'};
+    return{ok:r.data.ok,reason:String(r.data.reason||'')}}
+  catch(e){return{err:'reseau'}}
+}
+function vfyShow(on){let e=document.getElementById('vfy');if(!on){if(e)e.remove();return}
+  if(!e){e=document.createElement('div');e.id='vfy';e.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(5,15,11,.72);color:#F4F7EC;font:600 16px system-ui;text-align:center;padding:24px';document.body.appendChild(e)}
+  e.innerHTML='<div><div style="font-size:34px;margin-bottom:10px">🔍</div>Vérification de ta photo…<div style="font-weight:400;opacity:.7;font-size:13px;margin-top:6px">Quelques secondes</div></div>'}
 pfi.addEventListener('change',async()=>{const f=pfi.files&&pfi.files[0];pfi.value='';const job=PF;PF=null;if(!f||!job)return;let img;try{img=await shrink(f)}catch(e){toast('Photo illisible. Réessaie.');return}
+ if(UI.verifying)return;UI.verifying=true;vfyShow(true);
+ const vr=await verifyPhoto(job.mode,job.n,img);UI.verifying=false;vfyShow(false);
+ if(!vr.ok){
+   if(job.mode==='prayer'){commit(()=>{const d=day(job.k,true);if(!d.salah[job.p])d.salah[job.p]='late'})}
+   toast(vr.err?(vr.err==='compte'?'Connecte-toi à ton compte pour valider avec une photo. Ta prière compte « en retard ».':'Vérification impossible (connexion). Ta prière compte « en retard ».'):'Photo refusée : '+esc(vr.reason)+(job.mode==='prayer'?' Elle compte « en retard ».':''));
+   if(job.mode==='dhikr'&&vr.err)toast(vr.err==='compte'?'Connecte-toi à ton compte pour valider avec une photo.':'Vérification impossible (connexion). Réessaie.');
+   return}
  if(job.mode==='prayer'){const{p,k}=job;if(!canOntime(k,p)){toast("Le temps de cette prière est passé : elle compte en retard.");return}commit(()=>{const d=day(k,true);d.salah[p]='ontime';d.proof=d.proof||{};d.proof[p]={t:Date.now(),img};pruneProofs()},{pop:'s'+p});enqueue('prayer',p,{local_day:k},img);buzz();toast(`${SALN[p]} validée à l'heure · +${XPS.ontime} XP 📷`)}
  else if(job.mode==='dhikr'){commit(()=>{const d=day(today(),true);d.tasbih=(d.tasbih||0)+job.n;S.tasbih.total+=job.n;d.tx=(d.tx||[]).concat({n:job.n,t:Date.now(),img});pruneProofs()});enqueue('dhikr',null,{count:job.n},img);UI.dxn='';render();toast(`${job.n} dhikr ajoutés · photo enregistrée 📷`)}});}
 setInterval(()=>{const q=S.qt;if(!SHEET||SHEET.type!=='qt'||!q||q.fin)return;const c=$('#qtc');if(!c)return;const el=Math.floor((Date.now()-q.start)/1000),tot=q.min*60,rem=Math.max(0,tot-el);c.textContent=rem>0?mmss(rem):'Terminé';const b=$('#qtb');if(b)b.style.width=Math.min(100,el/tot*100)+'%'},1000);
