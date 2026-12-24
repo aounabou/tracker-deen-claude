@@ -1163,7 +1163,7 @@ const xpDayV=k=>xpParts(k).tot;
 const verDay=k=>xpParts(k).ver>0;
 function xpAgg(){const ks=new Set(Object.keys(S.days));S.tasks.forEach(t=>{if(t.doneAt)ks.add(t.doneAt);if(t.dd)for(const k in t.dd)ks.add(k);if(t.done&&!t.rec&&t.date&&!t.doneAt)ks.add(t.date)});let tot=0,ver=0;ks.forEach(k=>{const p=xpParts(k);tot+=p.tot;ver+=p.ver});return{tot:tot+achXP(),base:tot,ver}}
 const xpTot=()=>xpAgg().tot;
-const LA=90,LEXP=1.74;
+const LA=120,LEXP=1.85;
 const lvAt=n=>Math.round(LA*Math.pow(Math.max(0,n-1),LEXP));
 function lvInfo(xp){xp=Math.max(0,xp);let lv=Math.floor(Math.pow(xp/LA,1/LEXP))+1;while(lvAt(lv+1)<=xp)lv++;while(lv>1&&lvAt(lv)>xp)lv--;const a=lvAt(lv),b=lvAt(lv+1);return{lv,a,b,cur:xp-a,need:b-xp,span:b-a,pct:(xp-a)/(b-a)}}
 const LTITLES=[[1,'Niyya','L\'intention'],[3,'Khatwa','Le premier pas'],[6,'Himma','L\'élan'],[10,'Sabr','La patience'],[15,'Istiqama','La constance'],[20,'Khushu','Le recueillement'],[30,'Shukr','La gratitude'],[40,'Taqwa','La conscience d\'Allah'],[50,'Ihsan','L\'excellence']];
@@ -23002,9 +23002,9 @@ function citySheet(){
 }
 const TIERS=[[5,'Bronze',5],[10,'Argent',10],[20,'Or',15],[30,'Platine',20]];
 const SHOP=[['📿','Chapelet en bois','33 perles, fait main',3000,5],['🌴','Dattes Medjool','Boîte 1 kg',4000,5],['📖','Coran de poche','Édition française bilingue',5000,10],['🕌','Tapis de prière','Mousse douce, voyage',6000,10],['🪔','Bakhoor & brûleur','Coffret découverte',7500,15],['🧴','Huile d\'oud','Sans alcool, 10 ml',10000,20]];
-const XTABS=[['up','Progrès'],['ach','Succès'],['shop','Boutique']];
+const XTABS=[['up','Progrès'],['ach','Succès']]; // Boutique masquée pour la v1
 function vXp(){
-  const k=today(),xt=xpTot(),L=lvInfo(xt),PI=ptsInfo(),pts=PI.avail,xd=xpParts(k),C=2*Math.PI*54,tab=UI.xpt||'up';
+  const k=today(),xt=xpTot(),L=lvInfo(xt),PI=ptsInfo(),pts=PI.avail,xd=xpParts(k),C=2*Math.PI*54,tab=(UI.xpt==='ach'?'ach':'up');
   const dayN=diffDays(S.installDate,k)+1,phase=dayN<=21?'Démarrage':dayN<=66?'Ancrage':'Maîtrise',nextT=LTITLES.find(x=>x[0]>L.lv);
   const days=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(i=>addDays(k,-i)),vals=days.map(xpDayV),mx=Math.max(60,...vals),avg14=Math.round(vals.reduce((a,b)=>a+b,0)/14);
   const bars=days.map((kk,i)=>`<div class="wk-c ${i===13?'today':''}"><div class="wk-t" title="${vals[i]} XP"><i style="height:${vals[i]?Math.max(8,vals[i]/mx*100):0}%"></i></div><span>${parseK(kk)[2]}</span></div>`).join('');
