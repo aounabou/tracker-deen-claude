@@ -676,6 +676,7 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text
 .onb .btn.gold.big{box-shadow:0 10px 30px -10px rgba(208,242,76,.55);min-height:56px;font-size:17px}
 .onb .btn.gold.big:active{transform:scale(.985)}
 @media (prefers-reduced-motion:no-preference){.onb .obb>*{animation:obin .55s cubic-bezier(.2,.8,.2,1) both}.onb .obb>*:nth-child(2){animation-delay:.07s}.onb .obb>*:nth-child(3){animation-delay:.14s}.onb .obb>*:nth-child(4){animation-delay:.21s}.onb .obb>*:nth-child(5){animation-delay:.28s}}
+.qb{display:flex;gap:16px;align-items:center;padding:16px}.qb svg{width:132px;height:132px;flex:none}.qb .qi{min-width:0}.qb .qi b{font-size:19px;font-family:var(--fd)}.qb.al{box-shadow:0 0 0 2px var(--accent)}
 .pwe{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--lime);margin:0}
 .onb .pwlist,.pwlist{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .pwlist li{display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:14.5px;line-height:1.35}
@@ -697,6 +698,23 @@ label.f{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text
 .pwh .sub{opacity:.78;font-size:14.5px;line-height:1.45}
 .widget.lk{cursor:pointer}.widget.lk>*:not(.wlk){opacity:.38;filter:blur(1.5px)}
 .widget.lk::after{content:"🔒 Premium";position:absolute;right:12px;bottom:12px;z-index:3;background:#D0F24C;color:#121A06;font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px}
+
+.widget.lt{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px -12px rgba(0,0,0,.35)}
+.widget.lt .wl1,.widget.lt .wsub,.widget.lt small{color:var(--ink3);opacity:1}
+.widget.lt .wbig{color:var(--accent)}
+.widget.lt .wtk{border-top-color:var(--line)}.widget.lt .wtk time{color:var(--accent)}.widget.lt .wtk em{color:var(--ink3);opacity:1}
+.widget.lt .wring{background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface2) 0)}.widget.lt .wring b{background:var(--surface);color:var(--ink)}
+.widget.ctr{align-items:center;justify-content:center;text-align:center;gap:7px}
+.wpill{background:var(--accent);color:var(--accentInk);padding:6px 14px;border-radius:30px;font-weight:800;font-variant-numeric:tabular-nums;font-size:15px}
+.widget .trs{display:flex;flex-direction:column;gap:0;margin-top:2px}.widget .trs .tr{padding:1px 6px;font-size:11px}
+.widget .tr{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:2px 6px;border-radius:7px}
+.widget .tr span{width:16px;font-size:11px}.widget .tr b{flex:1;font-weight:700}.widget .tr i{font-style:normal;font-variant-numeric:tabular-nums}
+.widget .tr.cu,.widget .wcols .cu{background:var(--surface2);color:var(--accent)}
+.widget .wtop{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:6px}
+.widget .wcols{display:flex;justify-content:space-between}.widget .wcols>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;padding:5px 0;border-radius:9px;color:var(--ink3)}.widget .wcols span{font-size:15px}.widget .wcols b{font-size:11.5px;font-variant-numeric:tabular-nums}
+.widget .w2c{display:grid;grid-template-columns:1fr 1fr;gap:12px}.widget .w2c .tr{font-size:14px;padding:8px}
+.widget.lt.lk::after{display:none}
+.widget.lt{display:flex;flex-direction:column}
 .widget .wlk{position:absolute!important;inset:auto 12px 12px auto;z-index:3;background:#D0F24C;color:#121A06;font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px}
 
 .wgs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px}
@@ -1600,6 +1618,21 @@ function hourPlan(k){
   const unOpen=unT.filter(x=>!tDone(x,k)).length+unH.filter(x=>!d.habits[x.id]).length;
   return{html:`<div class="tl ag">${h}</div>`,un,unOpen};
 }
+const KAABA={la:21.4225,lo:39.8262};
+let QB={on:false,h:null,al:false};
+function qiblaInfo(){const r=Math.PI/180,p1=S.loc.la*r,p2=KAABA.la*r,dl=(KAABA.lo-S.loc.lo)*r;
+  const b=(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/r+360)%360;
+  const a=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2,km=Math.round(12742*Math.asin(Math.sqrt(a)));
+  const names=['Nord','Nord-Est','Est','Sud-Est','Sud','Sud-Ouest','Ouest','Nord-Ouest'];return{b,km,dir:names[Math.round(b/45)%8]}}
+function qiblaCard(){const q=qiblaInfo(),h=QB.h==null?0:QB.h,ar=(q.b)*Math.PI/180,kx=70+54*Math.sin(ar),ky=70-54*Math.cos(ar),al=QB.on&&QB.h!=null&&Math.abs(((QB.h-q.b+540)%360)-180)<4;
+  return `<div class="sec-h"><h3>Direction de la Qibla</h3><span class="tiny muted">${esc(S.loc.n)}</span></div><div class="card qb ${al?'al':''}" id="qb"><svg viewBox="0 0 140 140" aria-hidden="true"><g id="qdial" style="transform-origin:70px 70px;transform:rotate(${-h}deg)"><circle cx="70" cy="70" r="64" fill="none" stroke="var(--line)" stroke-width="2"/><g stroke="var(--ink3)" stroke-width="2">${[0,90,180,270].map(a=>`<line x1="70" y1="8" x2="70" y2="16" transform="rotate(${a} 70 70)"/>`).join('')}</g><text x="70" y="30" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">N</text><line x1="70" y1="70" x2="${70+40*Math.sin(ar)}" y2="${70-40*Math.cos(ar)}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="${kx}" cy="${ky}" r="12" fill="#10231B"/><text x="${kx}" y="${ky+5}" text-anchor="middle" font-size="14">🕋</text></g><path d="M70 62 L64 78 L70 74 L76 78 Z" fill="var(--ink)" opacity=".55"/></svg><div class="qi"><b id="qt">${al?'Tu es face à la Qibla ✓':Math.round(q.b)+'° · '+q.dir}</b><p class="muted small" style="margin:4px 0 10px">${nf(q.km)} km de La Mecque</p>${QB.on?'<span class="tiny muted">Tourne ton téléphone jusqu\'à ce que la Kaaba soit en haut.</span>':'<button class="btn soft sm" data-act="qibon">Activer la boussole</button>'}</div></div>`}
+function qiblaTick(){const q=qiblaInfo(),d=document.getElementById('qdial');if(!d){QB.on=false;return}
+  d.style.transform='rotate('+(-QB.h)+'deg)';const al=Math.abs(((QB.h-q.b+540)%360)-180)<4,c=document.getElementById('qb'),t=document.getElementById('qt');
+  if(c)c.classList.toggle('al',al);if(t)t.textContent=al?'Tu es face à la Qibla ✓':Math.round(q.b)+'° · '+q.dir;if(al&&!QB.al)buzz(15);QB.al=al}
+function qiblaStart(){
+  const on=e=>{let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;else if(e.alpha!=null&&e.type==='deviceorientationabsolute')h=(360-e.alpha)%360;if(h==null)return;QB.h=h;if(!QB.raf)QB.raf=requestAnimationFrame(()=>{QB.raf=0;qiblaTick()})};
+  const go=()=>{QB.on=true;window.addEventListener('deviceorientationabsolute',on,true);window.addEventListener('deviceorientation',on,true);render()};
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go();else toast('Boussole refusée. Autorise-la dans les réglages de Safari.')}).catch(()=>toast('Boussole indisponible.'))}else if('DeviceOrientationEvent' in window)go();else toast('Boussole indisponible sur cet appareil.')}catch(e){toast('Boussole indisponible.')}}
 function vHome(){
   const k=today(),d=day(k),u=units(k),nx=nextPrayer(),t=ptimes(k),n=nowIn(S.loc.tz),gs=streakFor('all'),model=plantModel();
   const pct=Math.round(u.done/u.total*100),C=2*Math.PI*54,off=C*(1-u.done/u.total),initial=(S.name||'D').trim().charAt(0).toUpperCase();
@@ -1624,7 +1657,8 @@ function vHome(){
   ${plan.un?`<div class="sec-h"><h3>Dans la journée</h3><span class="tiny muted">${plan.unOpen} à faire</span></div><div class="list">${plan.un}</div>`:''}
   <button class="btn soft block" style="margin-top:14px" data-act="newtask" data-date="${k}">${ic('plus')} Ajouter à ma journée</button>
   <div class="sec-h"><h3>Cette semaine</h3><span class="tiny">${wkN}/7 jours</span></div><div class="card wkr"><div class="wk-row">${wk}</div></div>
-  <button class="btn soft block" style="margin-top:18px" data-act="go" data-v="chal">${ic('flag')} Défis 30 jours</button>`;
+  <button class="btn soft block" style="margin-top:18px" data-act="go" data-v="chal">${ic('flag')} Défis 30 jours</button>
+  ${qiblaCard()}`;
 }
 function vSalah(){
   const t0=today(),k=UI.date||t0,isT=k===t0,d=day(k),t=ptimes(k),n=nowIn(S.loc.tz),nx=isT?nextPrayer().p:null;
@@ -1757,7 +1791,7 @@ function vSettings(){
    <div>${Object.keys(METHODS).map(m=>{const tt=ptimes(today(),m),cur=c.method===m;return `<div class="sk" style="padding:10px 4px"><div class="grow"><b style="font-size:14.5px">${esc(METHODS[m].n.split(' (')[0])}</b><p class="tiny muted">${METHODS[m].n.includes('(')?METHODS[m].n.slice(METHODS[m].n.indexOf('(')):''}</p></div><span class="num small muted">Fajr <b style="color:var(--ink)">${fmtT(tt.fajr)}</b><br>Isha <b style="color:var(--ink)">${fmtT(tt.isha)}</b></span><button class="btn sm ${cur?'':'soft'}" data-act="setmeth" data-m="${m}" ${cur?'aria-pressed="true"':''}>${cur?'Choisie':'Choisir'}</button></div>`}).join('')}</div>
    <div><label class="f">Ajustement manuel (minutes)</label><div class="stack" style="gap:6px">${SAL.map(p=>{const v=(c.off||{})[p]||0;return `<div class="row-flex between"><span><b>${SALN[p]}</b> <span class="muted small num">${fmtT(ptimes(today())[p])}</span></span><div class="stepper sm"><button data-act="poff" data-p="${p}" data-n="-1" aria-label="Moins une minute">−</button><b class="num" style="min-width:44px;font-size:17px">${v>0?'+':''}${v}</b><button data-act="poff" data-p="${p}" data-n="1" aria-label="Plus une minute">+</button></div></div>`}).join('')}</div>
    <div class="chips" style="margin-top:10px"><button class="chip" data-act="pprec" data-n="2">Prudence +2 min</button><button class="chip" data-act="pprec" data-n="5">Prudence +5 min</button><button class="chip" data-act="pprec" data-n="0">Remettre à 0</button></div></div></div>
-  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Aperçu du widget</b><p class="muted small">Aperçu de tes widgets : prochaine prière, prochaines tâches, anneau de la journée. Fais défiler pour les voir. Les vrais widgets d'écran d'accueil arriveront avec l'app iPhone.</p>
+  <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Aperçu du widget</b><p class="muted small">Aperçu de tes widgets iPhone : compte à rebours, horaires (petit, moyen, grand), tâches et anneau de la journée. Fais défiler. Sur l'app iPhone, ils existent aussi pour l'écran verrouillé.</p>
    ${wdgGallery(nx)}</div>
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Compte</b><p class="muted small">Tes données restent sur cet appareil. Pour la boutique et les points, connecte-toi depuis l'onglet Niveau.</p><input type="email" id="semail" data-bind="email" placeholder="email@exemple.com" value="${esc(c.email)}" autocomplete="email"></div>
   <div class="card pad stack" style="gap:10px"><b style="font-family:var(--fd);font-size:18px">Données</b>${IS_NATIVE?'':'<button class="btn soft" data-act="demo">Charger des données de démonstration</button>'}<button class="btn ghost" data-act="reset" style="${UI.arm==='reset'?'background:var(--st-missed);color:#fff;border-color:transparent':''}">${UI.arm==='reset'?'Confirmer : tout effacer':'Tout effacer'}</button></div>
@@ -23190,6 +23224,7 @@ function act(a,el,ev){
   case 'delacct':if(UI.arm!=='delacct'){UI.arm='delacct';render();setTimeout(()=>{if(UI.arm==='delacct'){UI.arm=null;render()}},6000);break}
     UI.arm=null;(async()=>{try{const r=await sb.functions.invoke('delete-account');if(r.error)throw r.error;try{await sb.auth.signOut()}catch(e){}S.acct={email:'',on:false};S.srv=null;S.outbox=[];save();render();toast('Compte supprimé. Tes données serveur sont effacées.')}catch(e){toast('Suppression impossible pour le moment. Réessaie, ou écris-nous.')}})();break;
   case 'obreplay':UI.view='home';showOnb();UI.ob.name=S.name||'';UI.ob.sel={n:S.loc.n,la:S.loc.la,lo:S.loc.lo,tz:S.loc.tz,cc:S.loc.cc,sub:''};window.scrollTo(0,0);break;
+  case 'qibon':qiblaStart();break;
   case 'prem_open':openPrem(D.why);break;
   case 'prem_off':S.settings.premPreview=false;save();render();break;
   case 'plan':{UI.plan=D.id;buzz(8);document.querySelectorAll('.pw-plan').forEach(b=>b.classList.toggle('on',b.dataset.id===D.id));document.querySelectorAll('#pwcta').forEach(b=>b.textContent=pwCta(D.id));document.querySelectorAll('#pwfine').forEach(b=>b.textContent=pwFine(D.id));break}
@@ -23345,7 +23380,9 @@ function widgetData(){
   for(let d=0;d<3;d++){const kk=d?addDays(k,d):k,t=ptimes(kk);for(const p of SAL){const ms=now+((t[p]-n.h)+24*d)*3600e3;if(ms>now-60000)pr.push({n:SALN[p],t:Math.round(ms)})}}
   const isD=t=>t.rec?!!(t.dd&&t.dd[k]):!!t.done;
   tasksOn(k).filter(t=>!isD(t)).forEach(t=>{const m=/^(\d+):(\d+)/.exec(t.time||'');tk.push({n:String(t.title||'').slice(0,60),t:m?Math.round(now+((+m[1]+ +m[2]/60)-n.h)*3600e3):0})});
-  return {v:1,upd:now,pr:pr.slice(0,8),tk:tk.slice(0,6),pct:Math.round(score(k)*100),prem:isPrem()};
+  const days=[];for(let d=0;d<3;d++){const t=ptimes(d?addDays(k,d):k);days.push([['fajr','Fajr'],['sunrise','Chourouk'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha']].map(([p,nm])=>({n:nm,t:Math.round(now+((t[p]-n.h)+24*d)*3600e3)})))}
+  let hijri='';try{hijri=new Intl.DateTimeFormat('fr-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date()).replace(/\s*(AH|H)\s*$/i,'')}catch(e){}
+  return {v:2,upd:now,pr:pr.slice(0,8),tk:tk.slice(0,6),pct:Math.round(score(k)*100),prem:isPrem(),city:S.loc.n,hijri,days};
 }
 
 const PLANS=[{id:'y',n:'Annuel',p:'29,99 €',per:' /an',sub:'2,50 €/mois · 7 jours offerts',tag:'Le plus choisi'},{id:'m',n:'Mensuel',p:'4,99 €',per:' /mois',sub:'7 jours offerts · sans engagement'},{id:'l',n:'À vie',p:'79,99 €',per:'',sub:'Un seul paiement, pour toujours'}];
@@ -23395,15 +23432,22 @@ function wdgGallery(nx){
   const isD=t=>t.rec?!!(t.dd&&t.dd[k]):!!t.done;
   const tk=tasksOn(k).filter(t=>!isD(t)).map(t=>({t,h:tm(t.time)})).sort((a,b)=>(a.h==null)-(b.h==null)||(a.h||0)-(b.h||0));
   const up=tk.filter(x=>x.h!=null&&x.h>=n.h-0.0001),first=up[0]||tk[0],pct=Math.round(score(k)*100);
-  const lft=h=>{const d=h-n.h;if(d<0)return 'en cours';return 'dans '+fmtIn(d)};
-  const one=first?`<div><p class="wl1">Prochaine tâche</p><b class="wbig" style="font-size:${first.h!=null?23:22}px;margin-top:6px;display:block">${first.h!=null?esc(lft(first.h)):'À faire'}</b></div><div><p style="font-weight:700;margin:0;font-size:15px;line-height:1.25">${esc(first.t.title)}</p><p class="wsub">${first.h!=null?fmtT(first.h):'Sans horaire'}</p></div>`:`<div><p class="wl1">Prochaine tâche</p></div><div><b class="wbig" style="font-size:24px">Tout est fait 🌿</b><p class="wsub">Rien d'autre aujourd'hui</p></div>`;
+  const lft=h=>{const d=h-n.h;return d<0?'en cours':'dans '+fmtIn(d)};
+  const tt=ptimes(k),L=[['fajr','Fajr','🌅'],['sunrise','Chourouk','🌄'],['dhuhr','Dhuhr','☀️'],['asr','Asr','🌤️'],['maghrib','Maghrib','🌇'],['isha','Isha','🌙']];
+  let cur=-1;L.forEach((x,i)=>{if(tt[x[0]]<=n.h)cur=i});
+  let hij='';try{hij=new Intl.DateTimeFormat('fr-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date()).replace(/\s*(AH|H)\s*$/i,'')}catch(e){}
+  const ico=SALN[nx.p]==='Fajr'?'🌅':SALN[nx.p]==='Dhuhr'?'☀️':SALN[nx.p]==='Asr'?'🌤️':SALN[nx.p]==='Maghrib'?'🌇':'🌙';
+  const row=(x,i)=>`<div class="tr ${cur===i?'cu':''}"><span>${x[2]}</span><b>${x[1]}</b><i>${fmtT(tt[x[0]])}</i></div>`;
+  const one=first?`<p class="wl1">Prochaine tâche</p><b class="wbig" style="font-size:22px;margin-top:6px;display:block">${first.h!=null?esc(lft(first.h)):'À faire'}</b><p style="font-weight:700;margin:auto 0 0;font-size:15px;line-height:1.25">${esc(first.t.title)}</p><p class="wsub">${first.h!=null?fmtT(first.h):'Sans horaire'}</p>`:`<p class="wl1">Prochaine tâche</p><b class="wbig" style="font-size:22px;margin-top:auto">Tout est fait 🌿</b>`;
   const many=tk.slice(0,3).map(x=>`<div class="wtk"><time>${x.h!=null?fmtT(x.h):'·'}</time><span>${esc(x.t.title)}</span>${x.h!=null?`<em>${esc(lft(x.h))}</em>`:''}</div>`).join('')||`<div class="wtk"><span>Rien à faire pour le moment 🌿</span></div>`;
-  const pm=isPrem(),lk=pm?'':'lk',lka=pm?'':'data-act="prem_open" data-why="widgets"';
   return `<div class="wgs">
-   <div class="widget"><div><p class="wl1">${SALN[nx.p]}</p><b class="wbig" style="margin-top:8px;display:block">${fmtT(nx.t)}</b></div><div><p class="wsub">dans ${fmtIn(nx.in)}</p></div></div>
-   <div class="widget ${lk}" ${lka}>${one}</div>
-   <div class="widget wide ${lk}" ${lka}><p class="wl1">À venir aujourd'hui</p><div>${many}</div></div>
-   <div class="widget ${lk}" ${lka}><p class="wl1" style="text-align:center">Ma journée</p><div class="wring" style="--p:${pct}"><b>${pct}%</b></div></div>
+   <div class="widget lt ctr"><span style="font-size:26px">${ico}</span><b style="font-size:17px">${SALN[nx.p]} dans</b><span class="wpill">${fmtIn(nx.in)}</span><small>${fmtT(nx.t)}</small></div>
+   <div class="widget lt"><p class="wl1" style="text-align:center">${esc(S.loc.n)}</p><div class="trs">${L.map(row).join('')}</div></div>
+   <div class="widget lt wide"><div class="wtop"><span>${esc(hij)}</span><span>${esc(S.loc.n)}</span></div><div class="ctr" style="padding:2px 0 8px"><span class="wpill">${SALN[nx.p]} dans ${fmtIn(nx.in)}</span></div><div class="wcols">${L.map((x,i)=>`<div class="${cur===i?'cu':''}"><span>${x[2]}</span><small>${x[1]}</small><b>${fmtT(tt[x[0]])}</b></div>`).join('')}</div></div>
+   <div class="widget lt wide big2"><div class="wtop"><span>${esc(hij)}</span><span>${esc(S.loc.n)}</span></div><div class="w2c"><div>${L.slice(0,3).map(row).join('')}</div><div>${L.slice(3).map((x,i)=>row(x,i+3)).join('')}</div></div></div>
+   <div class="widget lt">${one}</div>
+   <div class="widget lt wide"><p class="wl1">À venir aujourd'hui</p><div>${many}</div></div>
+   <div class="widget lt ctr"><p class="wl1">Ma journée</p><div class="wring" style="--p:${pct}"><b>${pct}%</b></div></div>
   </div>`;
 }
 function tick(){
